@@ -15,8 +15,8 @@ python -m pytest tests -q
 ```
 
 The suite spawns each script as a subprocess (the way a user calls it) and only writes
-inside its own scratch directory. `tests/conftest.py` also accepts a local wheel directory
-at `D:/h5/.pylibs` on the maintainer machine; on CI plain `pip install` is enough.
+inside its own scratch directory. If `jsonschema` lives in a local wheel directory rather
+than site-packages, put that directory on `PYTHONPATH`; on CI plain `pip install` is enough.
 
 Known Windows sandbox quirk: `tmp_path` and `tempfile.mkdtemp` create directories with
 mode `0o700`, and the DSH sandbox maps that to an ACL the test subprocesses cannot write
@@ -56,3 +56,20 @@ aigent test skills/dooring-dev
 
 `aigent` writes its result to stderr. In PowerShell that shows up as a
 `NativeCommandError`; judge success by `$LASTEXITCODE`, not by the colour of the text.
+
+## CI status
+
+`.github/workflows/ci.yml` defines three jobs (`skill`, `tests`, `triggers`). They have
+**not run on GitHub yet** — the repository has no remote. What was verified locally, and
+what was not:
+
+| Checked | How |
+| --- | --- |
+| Every command the jobs run | Ran the same commands by hand; exit codes and output match |
+| `AIGENT_ASSET` URL | `GET` with a `Range` header returns `206` and the asset's final filename |
+| Linux tarball layout | The archive contains a single `aigent` entry, so the job's `find`/`chmod`/`GITHUB_PATH` sequence resolves correctly |
+| Workflow YAML | Parsed with `PyYAML`: three jobs, expected step order |
+
+Not verified: the GitHub-hosted runner image, cache behaviour, and whether `coverage
+combine` keeps its 81 % result on Linux. Expect to touch the install step on the first
+push; nothing in the skill depends on it.

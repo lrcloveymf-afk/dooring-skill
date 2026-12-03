@@ -64,6 +64,6 @@ the three scripts that enforce it.
 - `tests.yml` lives inside the skill directory because `aigent test` only
   searches there.
 
-[Unreleased]: https://github.com/OWNER/dooring-skill/compare/v0.1.1...HEAD
-[0.1.1]: https://github.com/OWNER/dooring-skill/compare/v0.1.0...v0.1.1
-[0.1.0]: https://github.com/OWNER/dooring-skill/releases/tag/v0.1.0
+[Unreleased]: https://github.com/lrcloveymf-afk/dooring-skill/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/lrcloveymf-afk/dooring-skill/compare/v0.1.0...v0.1.1
+[0.1.0]: https://github.com/lrcloveymf-afk/dooring-skill/releases/tag/v0.1.0
