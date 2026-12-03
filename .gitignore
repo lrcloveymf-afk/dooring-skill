@@ -7,7 +7,7 @@ __pycache__/
 htmlcov/
 
 # Local wheel directory
-.pylibs/
+.wheels/
 
 # Node
 node_modules/

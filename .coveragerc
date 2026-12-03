@@ -3,7 +3,7 @@ parallel = true
 source = skills/dooring-dev/scripts
 omit =
     */tests/*
-    */.pylibs/*
+    */.wheels/*
 
 [report]
 exclude_lines =
