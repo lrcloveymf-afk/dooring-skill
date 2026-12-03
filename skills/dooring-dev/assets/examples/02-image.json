@@ -1,0 +1,67 @@
+{
+  "pageConfig": {
+    "title": "示例二 · 图片组件（公共样式 + 上传 + 位置）",
+    "bgColor": "#ffffff"
+  },
+  "tpl": [
+    {
+      "id": "img-001",
+      "item": {
+        "type": "Image",
+        "config": {
+          "baseTop": 0,
+          "baseLeft": 0,
+          "baseRadius": 0,
+          "baseRotate": 0,
+          "baseScale": 100,
+          "baseHeight": 100,
+          "baseWidth": 100,
+          "translate": [0, 0],
+          "align": "center",
+          "titText": "标题文字",
+          "titFontSize": 16,
+          "titColor": "rgba(31,35,41,1)",
+          "titFontWeight": "500",
+          "subTitText": "副标题说明",
+          "subTitFontSize": 12,
+          "subTitColor": "rgba(126,132,142,1)",
+          "subTitFontWeight": "400",
+          "imgUrl": [
+            {
+              "uid": "up-001",
+              "name": "cover.png",
+              "status": "done",
+              "url": "https://example.com/assets/cover.png"
+            }
+          ],
+          "round": 8
+        },
+        "h": 80,
+        "editableEl": [
+          { "key": "baseTop", "name": "上边距", "type": "Number" },
+          { "key": "baseLeft", "name": "左边距", "type": "Number" },
+          { "key": "baseRadius", "name": "圆角比例", "type": "Number", "range": [0, 100] },
+          { "key": "baseRotate", "name": "旋转角度", "type": "Number", "range": [-180, 180] },
+          { "key": "baseScale", "name": "缩放比例", "type": "Number", "range": [0, 200] },
+          { "key": "baseHeight", "name": "高度比例", "type": "Number", "range": [0, 200] },
+          { "key": "baseWidth", "name": "宽度比例", "type": "Number", "range": [0, 200] },
+          { "key": "translate", "name": "位移坐标", "type": "Pos" },
+          { "key": "align", "name": "对齐方式", "type": "Select" },
+          { "key": "titText", "name": "标题", "type": "Text" },
+          { "key": "titFontSize", "name": "标题字号", "type": "Number", "range": [12, 30] },
+          { "key": "titColor", "name": "标题颜色", "type": "Color" },
+          { "key": "titFontWeight", "name": "标题字重", "type": "Select" },
+          { "key": "subTitText", "name": "副标题", "type": "Text" },
+          { "key": "subTitFontSize", "name": "副标题字号", "type": "Number", "range": [12, 24] },
+          { "key": "subTitColor", "name": "副标题颜色", "type": "Color" },
+          { "key": "subTitFontWeight", "name": "副标题字重", "type": "Select" },
+          { "key": "imgUrl", "name": "上传图片", "type": "Upload", "isCrop": false },
+          { "key": "round", "name": "圆角", "type": "Number", "range": [0, 40] }
+        ],
+        "category": "base"
+      },
+      "point": { "i": "x-0", "x": 0, "y": 0, "w": 24, "h": 80, "isBounded": true },
+      "status": "inToCanvas"
+    }
+  ]
+}

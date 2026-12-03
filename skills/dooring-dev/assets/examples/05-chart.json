@@ -1,0 +1,44 @@
+{
+  "pageConfig": {
+    "title": "示例五 · 图表组件（结构化数据 + 背景图）",
+    "bgColor": "#ffffff",
+    "bgImage": [
+      {
+        "uid": "up-bg-1",
+        "name": "page-bg.png",
+        "status": "done",
+        "url": "https://example.com/assets/page-bg.png"
+      }
+    ]
+  },
+  "tpl": [
+    {
+      "id": "chart-001",
+      "item": {
+        "type": "Chart",
+        "config": {
+          "title": "近七日访问量",
+          "size": 16,
+          "color": "rgba(47,84,235,1)",
+          "paddingTop": 12,
+          "data": [
+            { "name": "周一", "value": 120 },
+            { "name": "周二", "value": 188 },
+            { "name": "周三", "value": 96 }
+          ]
+        },
+        "h": 102,
+        "editableEl": [
+          { "key": "title", "name": "图表标题", "type": "Text" },
+          { "key": "size", "name": "标题字号", "type": "Number", "range": [12, 30] },
+          { "key": "color", "name": "标题颜色", "type": "Color" },
+          { "key": "paddingTop", "name": "顶部间距", "type": "Number", "range": [0, 60] },
+          { "key": "data", "name": "图表数据", "type": "Table" }
+        ],
+        "category": "visual"
+      },
+      "point": { "i": "x-0", "x": 0, "y": 0, "w": 24, "h": 102, "isBounded": true },
+      "status": "inToCanvas"
+    }
+  ]
+}

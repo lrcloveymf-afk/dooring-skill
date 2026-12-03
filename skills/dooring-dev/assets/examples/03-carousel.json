@@ -1,0 +1,61 @@
+{
+  "pageConfig": {
+    "title": "示例三 · 轮播组件（列表型编辑器）",
+    "bgColor": "#f7f8fb"
+  },
+  "tpl": [
+    {
+      "id": "car-001",
+      "item": {
+        "type": "Carousel",
+        "config": {
+          "direction": "left",
+          "swipeable": false,
+          "round": 12,
+          "autoPlay": true,
+          "imgList": [
+            {
+              "id": "1",
+              "title": "第一张轮播图",
+              "desc": "点击跳转活动页",
+              "link": "https://example.com/promo/1",
+              "imgUrl": [
+                {
+                  "uid": "up-car-1",
+                  "name": "banner-1.png",
+                  "status": "done",
+                  "url": "https://example.com/assets/banner-1.png"
+                }
+              ]
+            },
+            {
+              "id": "2",
+              "title": "第二张轮播图",
+              "desc": "无跳转链接的纯展示图",
+              "link": "",
+              "imgUrl": [
+                {
+                  "uid": "up-car-2",
+                  "name": "banner-2.png",
+                  "status": "done",
+                  "url": "https://example.com/assets/banner-2.png"
+                }
+              ]
+            }
+          ]
+        },
+        "h": 82,
+        "editableEl": [
+          { "key": "direction", "name": "轮播方向", "type": "Radio" },
+          { "key": "swipeable", "name": "手势切换", "type": "Switch" },
+          { "key": "round", "name": "圆角", "type": "Number", "range": [0, 40] },
+          { "key": "autoPlay", "name": "自动播放", "type": "Switch" },
+          { "key": "imgList", "name": "轮播图片", "type": "DataList" }
+        ],
+        "category": "base"
+      },
+      "point": { "i": "x-0", "x": 0, "y": 0, "w": 24, "h": 82, "isBounded": true },
+      "status": "inToCanvas"
+    }
+  ]
+}

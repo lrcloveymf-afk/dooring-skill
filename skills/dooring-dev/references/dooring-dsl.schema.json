@@ -1,0 +1,495 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dooring-skill.dev/schemas/dooring-dsl.schema.json",
+  "title": "h5-Dooring Page DSL",
+  "description": "h5-Dooring page JSON contract. Root envelope is { pageConfig, tpl }. This schema is independently authored for the dooring-dev skill; it does not contain or redistribute any code from the upstream GPL-3.0 project. Custom keywords: `x-confidence` (high|medium|low) marks how strongly a field is verified against upstream source, and `x-note` carries human guidance.",
+  "type": "object",
+  "required": ["pageConfig", "tpl"],
+  "additionalProperties": false,
+  "properties": {
+    "pageConfig": {
+      "$ref": "#/$defs/pageConfig"
+    },
+    "tpl": {
+      "type": "array",
+      "description": "Page component list. Array order is the canvas stacking order (last drawn on top).",
+      "minItems": 0,
+      "maxItems": 200,
+      "items": {
+        "$ref": "#/$defs/pageNode"
+      }
+    },
+    "x-meta": {
+      "type": "object",
+      "description": "Optional non-rendered bookkeeping (generator, skill version). Ignored by the editor."
+    }
+  },
+  "$defs": {
+    "pageConfig": {
+      "type": "object",
+      "title": "PageConfig",
+      "description": "Page-level configuration. Two independent storage keys exist in the editor (pageConfig / pointData), but they are serialized into one document here.",
+      "required": ["title"],
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Page title, also used as the document title."
+        },
+        "bgColor": {
+          "type": "string",
+          "description": "Page background color. Read directly by the renderer.",
+          "pattern": "^(#[0-9a-fA-F]{3,8}|rgba?\\([0-9.,%\\s]+\\)|hsla?\\([0-9.,%\\s]+\\)|transparent|linear-gradient\\([^)]*\\)|[a-zA-Z]{3,20})$"
+        },
+        "bgImage": {
+          "type": "array",
+          "description": "Page background image. The renderer reads bgImage[0].url, so a bare string is NOT valid here.",
+          "x-confidence": "low",
+          "x-note": "Only the render path reads this field; no verified write path exists in the open-source repo. Treat as optional and experimental.",
+          "maxItems": 1,
+          "items": {
+            "$ref": "#/$defs/uploadItem"
+          }
+        },
+        "baseInfo": {
+          "type": "object",
+          "description": "Reserved page metadata bag (author, share text). No verified reader in the open-source repo.",
+          "x-confidence": "low",
+          "additionalProperties": true
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      }
+    },
+    "pageNode": {
+      "type": "object",
+      "title": "PageNode",
+      "description": "One component instance on the canvas.",
+      "required": ["id", "item", "point", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Node identifier, unique within the document. Upstream generates it with uuid(6,10), yielding a short numeric string.",
+          "pattern": "^[A-Za-z0-9_-]{1,64}$"
+        },
+        "item": {
+          "$ref": "#/$defs/nodeItem"
+        },
+        "point": {
+          "$ref": "#/$defs/gridPoint"
+        },
+        "status": {
+          "const": "inToCanvas",
+          "description": "Always the literal inToCanvas for nodes placed on the canvas."
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      }
+    },
+    "nodeItem": {
+      "type": "object",
+      "title": "NodeItem",
+      "description": "Component payload. NOTE the naming split: schema.ts calls the field editData, but a serialized page calls it editableEl.",
+      "required": ["type", "config", "h", "editableEl", "category"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "Component type. Must match a registered component or a custom component you ship. Convention: PascalCase, 2-32 chars.",
+          "pattern": "^[A-Z][A-Za-z0-9]{1,31}$"
+        },
+        "config": {
+          "type": "object",
+          "description": "Component data. Every key here must have a matching editableEl[].key, and vice versa. Upstream does not enforce this; the dooring-dev validator does.",
+          "maxProperties": 80
+        },
+        "h": {
+          "type": "integer",
+          "description": "Component height in canvas grid ROWS, not pixels. 1 row = 2px (renderer uses rowHeight=2).",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "editableEl": {
+          "type": "array",
+          "description": "Property-panel descriptor list. Order is the panel order. Serialized form of schema.ts editData.",
+          "minItems": 1,
+          "maxItems": 40,
+          "items": {
+            "$ref": "#/$defs/editableField"
+          }
+        },
+        "category": {
+          "description": "Component category directory. Custom components must register under one of these four.",
+          "enum": ["base", "media", "visual", "shop"]
+        },
+        "x": {
+          "type": "integer",
+          "description": "Panel preview index. Optional; omitted when the editor assigns ids via uuid.",
+          "minimum": 0,
+          "x-confidence": "low"
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      }
+    },
+    "gridPoint": {
+      "type": "object",
+      "title": "GridPoint",
+      "description": "react-grid-layout placement object. The renderer uses cols=24, rowHeight=2, margin=[0,0].",
+      "required": ["i", "x", "y", "w", "h", "isBounded"],
+      "additionalProperties": false,
+      "properties": {
+        "i": {
+          "type": "string",
+          "description": "Layout item key, conventionally x-<index>.",
+          "pattern": "^[A-Za-z0-9_-]{1,64}$"
+        },
+        "x": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 23
+        },
+        "y": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "w": {
+          "type": "integer",
+          "description": "Width in columns. 24 = full width; Icon component uses 3.",
+          "minimum": 1,
+          "maximum": 24
+        },
+        "h": {
+          "type": "integer",
+          "description": "Height in rows. Must equal item.h.",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "isBounded": {
+          "const": true
+        },
+        "minW": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 24
+        },
+        "minH": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "static": {
+          "type": "boolean"
+        },
+        "moved": {
+          "type": "boolean"
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      }
+    },
+    "editableField": {
+      "type": "object",
+      "title": "EditableField",
+      "description": "One property-panel control. `type` is drawn from a fixed 15-value enum verified against FormRender.tsx. The VALUE living in item.config[key] must match the shape documented in $defs.valueByEditType.",
+      "required": ["key", "name", "type"],
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "type": "string",
+          "description": "Key inside item.config which this control edits.",
+          "pattern": "^[A-Za-z_$][A-Za-z0-9_$]{0,63}$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Label shown in the property panel.",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "type": {
+          "$ref": "#/$defs/editableType"
+        },
+        "range": {
+          "type": "array",
+          "description": "Numeric slider bounds for type=Number.",
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "isCrop": {
+          "type": "boolean",
+          "description": "For type=Upload: enable the crop UI after upload."
+        },
+        "cropRate": {
+          "type": "number",
+          "description": "For type=Upload: crop aspect ratio."
+        },
+        "isCropUp": {
+          "type": "boolean"
+        },
+        "step": {
+          "type": "number",
+          "description": "For type=Number: value increment."
+        },
+        "placeholder": {
+          "type": "string"
+        },
+        "options": {
+          "type": "array",
+          "description": "Choices for type=Radio/Select.",
+          "items": {
+            "$ref": "#/$defs/option"
+          }
+        },
+        "unit": {
+          "type": "string"
+        },
+        "desc": {
+          "type": "string",
+          "description": "Helper text under the control."
+        },
+        "disable": {
+          "type": "boolean"
+        },
+        "required": {
+          "type": "boolean"
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      }
+    },
+    "editableType": {
+      "title": "EditableType",
+      "description": "The 15 control types implemented in the open-source editor. FileList and InteractionData appear only in upstream docs and are NOT part of the contract.",
+      "enum": [
+        "Text",
+        "TextArea",
+        "Number",
+        "Color",
+        "Select",
+        "Radio",
+        "Switch",
+        "Upload",
+        "MutiText",
+        "DataList",
+        "CardPicker",
+        "Table",
+        "Pos",
+        "FormItems",
+        "RichText"
+      ]
+    },
+    "option": {
+      "type": "object",
+      "title": "Option",
+      "required": ["label", "value"],
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {
+          "type": ["string", "number"]
+        }
+      }
+    },
+    "uploadItem": {
+      "type": "object",
+      "title": "UploadItem",
+      "description": "One uploaded file descriptor. type=Upload value is UploadItem[].",
+      "required": ["uid", "name", "status", "url"],
+      "additionalProperties": false,
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "const": "done"
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Absolute or root-relative asset URL."
+        }
+      }
+    },
+    "pos": {
+      "title": "Pos",
+      "description": "type=Pos value: exactly two components, either may be null when unset.",
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": ["number", "null"]
+        },
+        {
+          "type": ["number", "null"]
+        }
+      ],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "tableRow": {
+      "type": "object",
+      "title": "TableRow",
+      "description": "type=Table value is TableRow[].",
+      "required": ["name", "value"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "value": {
+          "type": "number"
+        }
+      }
+    },
+    "dataListItem": {
+      "type": "object",
+      "title": "DataListItem",
+      "description": "type=DataList value is DataListItem[].",
+      "required": ["id", "title"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string"
+        },
+        "desc": {
+          "type": "string"
+        },
+        "link": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "imgUrl": {
+          "description": "NOTE: singular key name, but holds an ARRAY of upload items.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/uploadItem"
+          }
+        }
+      }
+    },
+    "formItem": {
+      "type": "object",
+      "title": "FormItem",
+      "description": "type=FormItems value is FormItem[], describing a form field. Nested control names differ from panel types (MyRadio/MyCheckbox/MySelect/MyTextTip).",
+      "required": ["id", "type", "label"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "enum": [
+            "Text",
+            "MyTextTip",
+            "Number",
+            "Textarea",
+            "MyRadio",
+            "MyCheckbox",
+            "MySelect",
+            "Date"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "placeholder": {
+          "type": "string"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/option"
+          }
+        }
+      }
+    },
+    "valueByEditType": {
+      "title": "ValueByEditType",
+      "description": "Documentation map, not a validation constraint: the expected JavaScript shape of item.config[key] for each editable type.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "Text": {
+          "const": "string"
+        },
+        "TextArea": {
+          "const": "string"
+        },
+        "RichText": {
+          "const": "string (HTML)"
+        },
+        "Number": {
+          "const": "number"
+        },
+        "Color": {
+          "const": "string"
+        },
+        "Select": {
+          "const": "string (one of the declared options)"
+        },
+        "Radio": {
+          "const": "string (one of the declared options)"
+        },
+        "CardPicker": {
+          "const": "string (one of the declared options)"
+        },
+        "Switch": {
+          "const": "boolean"
+        },
+        "MutiText": {
+          "const": "string[]"
+        },
+        "Upload": {
+          "const": "UploadItem[]"
+        },
+        "Pos": {
+          "const": "Pos"
+        },
+        "Table": {
+          "const": "TableRow[]"
+        },
+        "DataList": {
+          "const": "DataListItem[]"
+        },
+        "FormItems": {
+          "const": "FormItem[]"
+        }
+      }
+    }
+  }
+}
