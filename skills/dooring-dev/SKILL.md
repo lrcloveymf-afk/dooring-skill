@@ -136,7 +136,7 @@ same field list and must stay in sync.
 ## Provenance
 
 - Author: dooring-skill maintainers.
-- Version: 0.1.1.
+- Version: 0.2.0.
 - Upstream: https://github.com/MrXujiang/h5-Dooring (GPL-3.0; this package is MIT and
   contains no upstream code).
 - The `metadata` block in the brief is folded into this section on purpose: the
