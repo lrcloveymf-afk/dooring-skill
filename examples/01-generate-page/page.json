@@ -1,0 +1,127 @@
+{
+  "pageConfig": {
+    "title": "活动报名页 · 轮播 + 报名表单",
+    "bgColor": "#f5f7fb"
+  },
+  "tpl": [
+    {
+      "id": "car-001",
+      "item": {
+        "type": "Carousel",
+        "config": {
+          "direction": "left",
+          "swipeable": true,
+          "round": 12,
+          "autoPlay": true,
+          "imgList": [
+            {
+              "id": "1",
+              "title": "春季新品发布会",
+              "desc": "4 月 18 日 14:00，线上直播",
+              "link": "https://example.com/promo/spring",
+              "imgUrl": [
+                {
+                  "uid": "up-banner-1",
+                  "name": "banner-spring.png",
+                  "status": "done",
+                  "url": "https://example.com/assets/banner-spring.png"
+                }
+              ]
+            },
+            {
+              "id": "2",
+              "title": "报名即得礼品",
+              "desc": "前 100 名报名者获赠周边",
+              "link": "",
+              "imgUrl": [
+                {
+                  "uid": "up-banner-2",
+                  "name": "banner-gift.png",
+                  "status": "done",
+                  "url": "https://example.com/assets/banner-gift.png"
+                }
+              ]
+            }
+          ]
+        },
+        "h": 82,
+        "editableEl": [
+          { "key": "direction", "name": "轮播方向", "type": "Radio" },
+          { "key": "swipeable", "name": "手势切换", "type": "Switch" },
+          { "key": "round", "name": "圆角", "type": "Number", "range": [0, 40] },
+          { "key": "autoPlay", "name": "自动播放", "type": "Switch" },
+          { "key": "imgList", "name": "轮播图片", "type": "DataList" }
+        ],
+        "category": "base"
+      },
+      "point": { "i": "x-0", "x": 0, "y": 0, "w": 24, "h": 82, "isBounded": true },
+      "status": "inToCanvas"
+    },
+    {
+      "id": "form-001",
+      "item": {
+        "type": "Form",
+        "config": {
+          "title": "报名信息登记",
+          "fontSize": 18,
+          "titColor": "rgba(31,35,41,1)",
+          "titWeight": "600",
+          "bgColor": "#ffffff",
+          "btnColor": "#2f54eb",
+          "btnTextColor": "#ffffff",
+          "api": "",
+          "formControls": [
+            {
+              "id": "1",
+              "type": "Text",
+              "label": "姓名",
+              "placeholder": "请输入姓名",
+              "required": true
+            },
+            {
+              "id": "2",
+              "type": "Number",
+              "label": "手机号",
+              "placeholder": "请输入 11 位手机号",
+              "required": true
+            },
+            {
+              "id": "3",
+              "type": "MySelect",
+              "label": "所在城市",
+              "options": [
+                { "label": "北京", "value": "beijing" },
+                { "label": "上海", "value": "shanghai" },
+                { "label": "广州", "value": "guangzhou" }
+              ]
+            },
+            {
+              "id": "4",
+              "type": "MyRadio",
+              "label": "参会方式",
+              "options": [
+                { "label": "线上", "value": "online" },
+                { "label": "线下", "value": "offline" }
+              ]
+            }
+          ]
+        },
+        "h": 172,
+        "editableEl": [
+          { "key": "title", "name": "表单标题", "type": "Text" },
+          { "key": "fontSize", "name": "标题字号", "type": "Number", "range": [12, 30] },
+          { "key": "titColor", "name": "标题颜色", "type": "Color" },
+          { "key": "titWeight", "name": "标题字重", "type": "Select" },
+          { "key": "bgColor", "name": "背景颜色", "type": "Color" },
+          { "key": "btnColor", "name": "按钮颜色", "type": "Color" },
+          { "key": "btnTextColor", "name": "按钮文字颜色", "type": "Color" },
+          { "key": "api", "name": "提交接口", "type": "Text" },
+          { "key": "formControls", "name": "表单控件", "type": "FormItems" }
+        ],
+        "category": "base"
+      },
+      "point": { "i": "x-1", "x": 0, "y": 84, "w": 24, "h": 172, "isBounded": true },
+      "status": "inToCanvas"
+    }
+  ]
+}

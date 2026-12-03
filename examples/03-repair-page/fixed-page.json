@@ -1,0 +1,61 @@
+{
+  "pageConfig": {
+    "title": "修复后的页面",
+    "bgColor": "#ffffff"
+  },
+  "tpl": [
+    {
+      "id": "car-001",
+      "item": {
+        "type": "Carousel",
+        "config": {
+          "direction": "left",
+          "autoPlay": true,
+          "imgList": [
+            {
+              "id": "1",
+              "title": "第一张",
+              "desc": "",
+              "link": "",
+              "imgUrl": [
+                {
+                  "uid": "up-1",
+                  "name": "a.png",
+                  "status": "done",
+                  "url": "https://example.com/a.png"
+                }
+              ]
+            }
+          ]
+        },
+        "h": 82,
+        "editableEl": [
+          { "key": "direction", "name": "轮播方向", "type": "Radio" },
+          { "key": "autoPlay", "name": "自动播放", "type": "Switch" },
+          { "key": "imgList", "name": "轮播图片", "type": "DataList" }
+        ],
+        "category": "base"
+      },
+      "point": { "i": "x-0", "x": 0, "y": 0, "w": 24, "h": 82, "isBounded": true },
+      "status": "inToCanvas"
+    },
+    {
+      "id": "text-001",
+      "item": {
+        "type": "Text",
+        "config": {
+          "text": "活动说明",
+          "color": "rgba(0,0,0,1)"
+        },
+        "h": 20,
+        "editableEl": [
+          { "key": "text", "name": "文本内容", "type": "Text" },
+          { "key": "color", "name": "文本颜色", "type": "Color" }
+        ],
+        "category": "base"
+      },
+      "point": { "i": "x-1", "x": 0, "y": 84, "w": 24, "h": 20, "isBounded": true },
+      "status": "inToCanvas"
+    }
+  ]
+}

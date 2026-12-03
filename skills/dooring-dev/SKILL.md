@@ -47,7 +47,8 @@ another builder. Those are out of scope for v0.1 and there is no evidence to sup
 
 1. **Pick the category and name.** Choose `base | media | visual | shop` and a PascalCase
    `type`. Grep the target project for the name first; reject a collision.
-2. **Scaffold.** Run `scaffold_component.py --name CouponCard --category base --props ...`.
+2. **Scaffold.** Run `scaffold_component.py --name CouponCard --category base --props ... --out src/materials`.
+   `--out` is the materials root; files land in `src/materials/<category>/CouponCard/`.
    It writes `index.tsx`, `index.less`, `schema.ts` and prints the TODO list.
 3. **Fill the protocol.** In `schema.ts`, `editData` drives the property panel and `config`
    carries defaults. Every `editData` entry needs `key` and `name`; add `type` from the
@@ -77,7 +78,7 @@ another builder. Those are out of scope for v0.1 and there is no evidence to sup
 | Script | Purpose | Typical call |
 | --- | --- | --- |
 | `scripts/validate_dsl.py` | Check a page file or a component package against the DSL contract | `python scripts/validate_dsl.py --input page.json`, or `--component src/materials/base/CouponCard` |
-| `scripts/scaffold_component.py` | Emit the three-file component skeleton | `python scripts/scaffold_component.py --name Card --category base --props "title:text"` |
+| `scripts/scaffold_component.py` | Emit the three-file component skeleton | `python scripts/scaffold_component.py --name Card --category base --props "title:text" --out src/materials` |
 | `scripts/fetch_dooring_api.py` | Read-only probe of a user-provided API base | `python scripts/fetch_dooring_api.py --base-url https://host --path /visible/h5/get?id=1` |
 
 `validate_dsl.py` prints a single JSON object on stdout and exits 0 (ok), 1 (errors), or

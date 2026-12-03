@@ -1,4 +1,4 @@
-﻿"""Tests for scaffold_component.py."""
+"""Tests for scaffold_component.py."""
 
 from __future__ import annotations
 
@@ -37,6 +37,15 @@ def test_index_has_istpl_branch(work_dir: Path) -> None:
     source = (work_dir / "base" / "CouponCard" / "index.tsx").read_text(encoding="utf-8")
     assert "isTpl" in source
     assert "export default CouponCard" in source
+
+
+def test_interface_declares_one_field_per_prop(work_dir: Path) -> None:
+    """`title, radius: any;` would be a TypeScript syntax error."""
+    run("--out", str(work_dir))
+    source = (work_dir / "base" / "CouponCard" / "index.tsx").read_text(encoding="utf-8")
+    body = source.split("interface CouponCardProps {", 1)[1].split("}", 1)[0]
+    declared = [line.strip() for line in body.splitlines() if line.strip().endswith(": any;")]
+    assert declared == ["title: any;", "radius: any;", "bgColor: any;"]
 
 
 def test_schema_keys_match_config(work_dir: Path) -> None:

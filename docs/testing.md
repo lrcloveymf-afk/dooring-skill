@@ -36,8 +36,14 @@ python -m coverage report --fail-under=70
 ```
 
 `tests/coverage_bootstrap/sitecustomize.py` calls `coverage.process_startup()`, which is
-inert unless `COVERAGE_PROCESS_START` is set. The last measured run: 79 % total
-(`fetch_dooring_api.py` 91 %, `scaffold_component.py` 76 %, `validate_dsl.py` 78 %).
+inert unless `COVERAGE_PROCESS_START` is set. The last measured run: 80 % total
+(`fetch_dooring_api.py` 91 %, `scaffold_component.py` 81 %, `validate_dsl.py` 78 %).
+
+## Examples
+
+`tests/test_examples.py` re-runs the three walkthroughs in `examples/` from the
+repository root — the pages and the scaffolded component included. If an example
+stops reproducing, the suite fails before the README goes stale.
 
 ## aigent
 

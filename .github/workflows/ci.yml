@@ -1,0 +1,86 @@
+name: ci
+
+'on':
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  AIGENT_VERSION: v0.7.1
+  AIGENT_ASSET: aigent-v0.7.1-x86_64-unknown-linux-gnu.tar.gz
+
+jobs:
+  skill:
+    name: agent-skill checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install aigent
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/aigent.tar.gz" \
+            "https://github.com/wkusnierczyk/aigent/releases/download/${AIGENT_VERSION}/${AIGENT_ASSET}"
+          tar -xzf "$RUNNER_TEMP/aigent.tar.gz" -C "$RUNNER_TEMP"
+          bin=$(find "$RUNNER_TEMP" -maxdepth 3 -type f -name aigent | head -n1)
+          chmod +x "$bin"
+          echo "$(dirname "$bin")" >> "$GITHUB_PATH"
+          "$bin" --version
+
+      - name: Validate
+        run: aigent validate skills/dooring-dev
+
+      - name: Check
+        run: aigent check skills/dooring-dev
+
+      - name: Score at least 85
+        run: |
+          aigent score skills/dooring-dev 2>&1 | tee score.txt
+          score=$(grep -oE '[0-9]+/100' score.txt | head -n1 | cut -d/ -f1)
+          echo "score=$score"
+          test -n "$score"
+          test "$score" -ge 85
+
+  tests:
+    name: pytest + coverage
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install test dependencies
+        run: python -m pip install --upgrade pip pytest coverage jsonschema
+
+      - name: Run the suite with coverage
+        env:
+          COVERAGE_PROCESS_START: ${{ github.workspace }}/.coveragerc
+          PYTHONPATH: ${{ github.workspace }}/tests/coverage_bootstrap
+        run: |
+          coverage erase
+          coverage run --source=skills/dooring-dev/scripts -m pytest tests
+          coverage combine
+          coverage report --fail-under=70
+
+  triggers:
+    name: trigger routing
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install aigent
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/aigent.tar.gz" \
+            "https://github.com/wkusnierczyk/aigent/releases/download/${AIGENT_VERSION}/${AIGENT_ASSET}"
+          tar -xzf "$RUNNER_TEMP/aigent.tar.gz" -C "$RUNNER_TEMP"
+          bin=$(find "$RUNNER_TEMP" -maxdepth 3 -type f -name aigent | head -n1)
+          chmod +x "$bin"
+          echo "$(dirname "$bin")" >> "$GITHUB_PATH"
+          "$bin" --version
+
+      - name: Route fixtures
+        run: aigent test skills/dooring-dev

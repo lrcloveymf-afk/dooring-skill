@@ -192,17 +192,18 @@ def render_schema(name: str, specs: list[dict[str, Any]]) -> str:
 
 
 def render_component(name: str, specs: list[dict[str, Any]]) -> str:
-    props = ", ".join(spec["key"] for spec in specs)
+    destructured = ", ".join(spec["key"] for spec in specs)
+    prop_lines = "\n".join(f"  {spec['key']}: any;" for spec in specs)
     preview = specs[0]["key"] if specs else "title"
     return (
         f"import React from 'react';\n"
         f"import styles from './index.less';\n\n"
         f"interface {name}Props {{\n"
-        f"  {props}: any;\n"
+        f"{prop_lines}\n"
         f"  isTpl?: boolean;\n"
         f"}}\n\n"
         f"const {name} = (props: {name}Props) => {{\n"
-        f"  const {{ {props}, isTpl }} = props;\n\n"
+        f"  const {{ {destructured}, isTpl }} = props;\n\n"
         f"  if (isTpl) {{\n"
         f"    return <div className={{styles.tpl}}>TODO_PLACEHOLDER</div>;\n"
         f"  }}\n\n"
