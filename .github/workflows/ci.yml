@@ -56,6 +56,9 @@ jobs:
       - name: Install test dependencies
         run: python -m pip install --upgrade pip pytest coverage jsonschema
 
+      - name: Adapter files are in sync
+        run: python scripts/render_adapters.py --check
+
       - name: Run the suite with coverage
         env:
           COVERAGE_PROCESS_START: ${{ github.workspace }}/.coveragerc

@@ -1,4 +1,4 @@
-﻿# dooring-skill
+# dooring-skill
 
 [h5-Dooring](https://github.com/MrXujiang/h5-Dooring) 的 Agent Skill：页面 DSL、
 组件契约，以及三个拒绝让模型编造字段的脚本。
@@ -35,12 +35,32 @@ Ant Design 4.7、TypeScript 4.0.2。`0.3.x` 是同代版本。
 
 ## 安装
 
-把 skill 目录拷进 Agent 扫描的位置：
+这是 Agent Skill，不是插件包：仓库里没有 `package.json`、`cordis.patch.yml`，
+用 `plugin_manager install_bundle` 装不上。把文件放到 Agent 本来就会读的位置即可：
 
 ```bash
-cp -r skills/dooring-dev ~/.claude/skills/
-aigent validate ~/.claude/skills/dooring-dev
+python scripts/install_skill.py --agent dsh           # <项目>/.agents/skills/
+python scripts/install_skill.py --agent claude-code   # <项目>/.claude/skills/
+python scripts/install_skill.py --agent cursor        # <项目>/.cursor/rules/
+python scripts/install_skill.py --agent codex         # <项目>/AGENTS.md
+python scripts/install_skill.py --agent all --dry-run
 ```
+
+`--scope user` 装到用户级目录（若该 Agent 支持）。
+
+| Agent | 读取位置 | 说明 |
+| --- | --- | --- |
+| DeepSeek Harness | `.agents/skills/` 或 `.dsh/skills/` | 原生 skill 加载器，本仓库已实测 |
+| Claude Code | `.claude/skills/` | 同一套 skill 格式 |
+| Codex | `AGENTS.md` | 规则文件回退 |
+| Cursor | `.cursor/rules/*.mdc` | 带 `globs`/`alwaysApply` 的适配文件 |
+| Windsurf | `.windsurf/rules/*.md` | 带 `trigger: model_decision` |
+| Cline | `.clinerules/*.md` | 适配文件 |
+| GitHub Copilot | `.github/copilot-instructions.md` | 适配文件 |
+| Gemini CLI | `GEMINI.md` | 适配文件 |
+
+所有适配文件由 `adapters/_core.md` 渲染，CI 用 `--check` 防止漂移。详见
+[`docs/agent-compatibility.md`](docs/agent-compatibility.md)。
 
 skill 用相对路径引用自己的 `references/` 与 `scripts/`，请整目录安装。
 

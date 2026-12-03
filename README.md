@@ -52,14 +52,33 @@ See *Limitations*.
 
 ## Install into an agent
 
-Copy the skill directory into the location your agent scans:
+This is an Agent Skill, not a plugin bundle: there is no `package.json` and no
+`cordis.patch.yml` to install. Put the files where the agent already looks. The
+installer knows the locations:
 
 ```bash
-# Claude Code
-cp -r skills/dooring-dev ~/.claude/skills/
-# aigent-compatible agents
-aigent validate ~/.claude/skills/dooring-dev
+python scripts/install_skill.py --agent dsh          # <project>/.agents/skills/
+python scripts/install_skill.py --agent claude-code  # <project>/.claude/skills/
+python scripts/install_skill.py --agent cursor       # <project>/.cursor/rules/
+python scripts/install_skill.py --agent codex        # <project>/AGENTS.md
+python scripts/install_skill.py --agent all --dry-run
 ```
+
+`--scope user` installs to the home-level location where one exists.
+
+| Agent | Reads | Notes |
+| --- | --- | --- |
+| DeepSeek Harness | `.agents/skills/` or `.dsh/skills/` | native skill loader; verified in this repo |
+| Claude Code | `.claude/skills/` | same skill format |
+| Codex | `AGENTS.md` | fallback instructions file |
+| Cursor | `.cursor/rules/*.mdc` | adapter with `globs` + `alwaysApply` |
+| Windsurf | `.windsurf/rules/*.md` | adapter with `trigger: model_decision` |
+| Cline | `.clinerules/*.md` | adapter |
+| GitHub Copilot | `.github/copilot-instructions.md` | adapter |
+| Gemini CLI | `GEMINI.md` | adapter |
+
+Adapters are rendered from one template (`adapters/_core.md`) and CI checks that
+they have not drifted. Full rationale and evidence: [`docs/agent-compatibility.md`](docs/agent-compatibility.md).
 
 The skill references its own `references/` and `scripts/` by relative path, so
 install it as a directory, not as a single file.
@@ -83,9 +102,14 @@ skills/dooring-dev/
     scaffold_component.py
     fetch_dooring_api.py
   tests.yml                # trigger routing fixtures (aigent test)
-tests/                     # pytest suite for the scripts
+adapters/                  # per-agent rule files, rendered from _core.md
+scripts/
+  render_adapters.py       # rebuild adapters/ and AGENTS.md; --check for CI
+  install_skill.py         # install into an agent's discovery location
+AGENTS.md                  # repo-level entry point for non-skill agents
+tests/                     # pytest suite for the scripts and adapters
 examples/                  # three end-to-end walkthroughs
-docs/                      # upstream audit, conformance notes, environment
+docs/                      # audit, conformance, environment, agent compatibility
 ```
 
 ## The contract in 60 seconds

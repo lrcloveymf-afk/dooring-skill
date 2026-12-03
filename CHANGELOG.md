@@ -5,6 +5,31 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-12-03
+
+### Added
+
+- **Multi-agent installation.** `scripts/install_skill.py` installs the skill into
+  DSH (`.agents/skills/` or `.dsh/skills/`), Claude Code (`.claude/skills/`), or
+  writes a marked block into the rule file of Codex (`AGENTS.md`), Cursor
+  (`.cursor/rules/dooring.mdc`), Windsurf (`.windsurf/rules/dooring.md`), Cline
+  (`.clinerules/dooring.md`), GitHub Copilot (`.github/copilot-instructions.md`) and
+  Gemini CLI (`GEMINI.md`). Supports `--scope project|user`, `--dry-run` and
+  `--agent all`; re-running replaces only the marked block.
+- `adapters/_core.md` plus `scripts/render_adapters.py` render every platform file
+  from one template; `--check` fails on drift and runs in CI.
+- `AGENTS.md` at the repository root: a standalone entry point for agents that do
+  not read skill bundles.
+- `docs/agent-compatibility.md` explains why this is not a DSH plugin bundle,
+  where each agent looks, and what was verified.
+
+### Verified
+
+- DSH discovers `<project>/.agents/skills/dooring-dev/` without any packaging step:
+  copying the directory there made `dooring-dev` appear in the running session's
+  skill catalog.
+- 65 tests pass; script coverage stays above 70% (81%).
+
 ## [0.1.1] - 2026-12-03
 
 ### Fixed
