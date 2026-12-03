@@ -1,0 +1,72 @@
+{
+  "skill": "dooring-dev",
+  "version": "0.1.0",
+  "notes": "End-to-end expectations. The prompt is what a user says; checks are evaluated against the files the agent writes. Run validate_dsl.py on every DSL case and aigent test on tests.yml for trigger coverage.",
+  "cases": [
+    {
+      "id": "generate-page",
+      "prompt": "给我做一个活动页：顶部一个标题文本，下面一张轮播图，最下面一个报名表单。",
+      "expect": {
+        "files": ["page.json"],
+        "page_config_keys": ["title", "bgColor"],
+        "node_types_include": ["Text", "Carousel", "Form"],
+        "must_pass": "validate_dsl.py --input page.json",
+        "rules": [
+          "every config key has an editableEl entry with the same key",
+          "point.w sums to 24 per row and point.i values are unique",
+          "item.h equals point.h for every node"
+        ]
+      }
+    },
+    {
+      "id": "new-component",
+      "prompt": "新增一个优惠券卡片组件 CouponCard，用 base 分类，属性：标题文本、圆角数字、背景颜色。",
+      "expect": {
+        "files": ["src/materials/base/CouponCard/index.tsx", "src/materials/base/CouponCard/index.less", "src/materials/base/CouponCard/schema.ts"],
+        "must_pass": "validate_dsl.py --component src/materials/base/CouponCard",
+        "rules": [
+          "index.tsx handles the isTpl placeholder branch",
+          "editData keys and config keys are identical",
+          "the component is registered in src/materials/base/template.ts"
+        ],
+        "forbidden": ["modifying files under src/ that belong to the upstream repo besides the new folder"]
+      }
+    },
+    {
+      "id": "repair-broken-page",
+      "prompt": "这个页面 JSON 导入后画布空白，帮我看看哪里坏了。",
+      "expect": {
+        "symptom": "user pastes a page JSON with a broken editableEl or a h/h mismatch",
+        "must_run": "validate_dsl.py --input page.json",
+        "rules": [
+          "report only the codes the validator emitted, no invented ones",
+          "fix the document and re-run the validator until ok is true"
+        ]
+      }
+    },
+    {
+      "id": "explain-contract",
+      "prompt": "为什么我的组件保存后 config 里的值丢了？",
+      "expect": {
+        "no_file_required": true,
+        "rules": [
+          "explains that editData (source) and editableEl (serialized) describe the same fields",
+          "explains that config keys must match editableEl keys exactly",
+          "points at dooring-dsl.schema.json and editdata-types.md instead of guessing"
+        ]
+      }
+    },
+    {
+      "id": "api-integration",
+      "prompt": "怎么把页面保存到自己的服务器？",
+      "expect": {
+        "no_file_required": true,
+        "rules": [
+          "states that open-source h5-Dooring ships no backend",
+          "describes POST /visible/h5/save with {tpl, pageConfig} shape",
+          "offers fetch_dooring_api.py with --base-url restricted to the user's own host"
+        ]
+      }
+    }
+  ]
+}

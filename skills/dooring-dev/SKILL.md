@@ -1,6 +1,6 @@
 ---
 name: dooring-dev
-description: Build and validate Dooring low-code page JSON and custom component packages for the h5-Dooring engine. Use when generating page DSL, adding a custom component under src/materials, translating a Chinese or English page brief into editor data, or checking a page file before import. 生成或修改 h5-Dooring 页面 JSON、新增自定义组件、校验 editData 契约与属性面板一致性时使用。
+description: Build, repair, and validate h5-Dooring low-code page JSON (pageConfig and tpl) plus custom component packages under src/materials. Use when generating a page DSL from a brief, adding a custom component such as a coupon card or carousel, mapping editData and editableEl fields to editor types, aligning a config object with its attribute panel (title 标题, radius 圆角, bgColor 背景色), or checking a page file before import into the editor. 生成或修改 h5-Dooring 页面 JSON、新增 自定义组件、校验 editData 与 属性面板 一致性、排查 轮播图 与 报名表单 页面 时使用。
 license: MIT
 compatibility: Requires Python 3.9 or newer. Targets h5-Dooring OSS (React 16.12, umi 3.2, Ant Design 4.7). Page DSL work needs no Node.js build step.
 ---
@@ -76,13 +76,16 @@ another builder. Those are out of scope for v0.1 and there is no evidence to sup
 
 | Script | Purpose | Typical call |
 | --- | --- | --- |
-| `scripts/validate_dsl.py` | Check a page file or a component package against the DSL contract | `python scripts/validate_dsl.py --input page.json` |
+| `scripts/validate_dsl.py` | Check a page file or a component package against the DSL contract | `python scripts/validate_dsl.py --input page.json`, or `--component src/materials/base/CouponCard` |
 | `scripts/scaffold_component.py` | Emit the three-file component skeleton | `python scripts/scaffold_component.py --name Card --category base --props "title:text"` |
 | `scripts/fetch_dooring_api.py` | Read-only probe of a user-provided API base | `python scripts/fetch_dooring_api.py --base-url https://host --path /visible/h5/get?id=1` |
 
 `validate_dsl.py` prints a single JSON object on stdout and exits 0 (ok), 1 (errors), or
 2 (bad usage). Warnings do not fail the run. `fetch_dooring_api.py` is opt-in, refuses
 placeholder hosts, and never persists credentials.
+
+The scripts are covered by `tests/` (pytest) and the trigger rules by `tests.yml`
+(`aigent test`); `docs/testing.md` has the reproduction commands.
 
 ## Output format
 

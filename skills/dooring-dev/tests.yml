@@ -1,0 +1,30 @@
+# Trigger tests for the dooring-dev skill (aigent test).
+#
+# Four positive fixtures (two Chinese, two English), two negatives and two boundary cases
+# that mention h5-Dooring but ask for something else. aigent scores a positive query as
+# 0.5 * description overlap + 0.3 * trigger-phrase overlap + 0.2 * name overlap, so the
+# assertion is "weak" (>= 0.3) rather than "strong" (>= 0.6): the score is a word-overlap
+# heuristic, not a judgement of whether the answer would be correct.
+queries:
+  - input: "Add a coupon card component to my h5-Dooring page editor"
+    should_match: true
+    strength: weak
+  - input: "The page JSON fails validation because editableEl types do not match the config"
+    should_match: true
+    strength: weak
+  - input: "h5-Dooring 自定义组件 新增 属性面板 标题 圆角 背景色"
+    should_match: true
+    strength: weak
+  - input: "h5-Dooring 页面 DSL 生成 轮播图 报名表单"
+    should_match: true
+    strength: weak
+  - input: "Write a pytest suite for my Django REST API"
+    should_match: false
+  - input: "How do I deploy a Next.js app to Vercel?"
+    should_match: false
+  - input: "What is h5-Dooring? Give me a one-paragraph overview"
+    should_match: false
+    strength: weak
+  - input: "Change the logo color on the h5-Dooring marketing site"
+    should_match: false
+    strength: weak

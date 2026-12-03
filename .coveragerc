@@ -1,0 +1,14 @@
+[run]
+parallel = true
+source = skills/dooring-dev/scripts
+omit =
+    */tests/*
+    */.pylibs/*
+
+[report]
+exclude_lines =
+    pragma: no cover
+    if __name__ == .__main__.:
+    raise NotImplementedError
+show_missing = true
+skip_covered = false
