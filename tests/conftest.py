@@ -21,9 +21,9 @@ ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "skills" / "dooring-dev" / "scripts"
 EXAMPLES = ROOT / "skills" / "dooring-dev" / "assets" / "examples"
 
-LOCAL_PYLIBS = Path("D:/h5/.pylibs")
+LOCAL_PYLIBS = Path(os.environ["DOORING_PYLIBS"]) if os.environ.get("DOORING_PYLIBS") else None
 
-if LOCAL_PYLIBS.is_dir() and str(LOCAL_PYLIBS) not in sys.path:
+if LOCAL_PYLIBS and LOCAL_PYLIBS.is_dir() and str(LOCAL_PYLIBS) not in sys.path:
     sys.path.insert(0, str(LOCAL_PYLIBS))
     existing = os.environ.get("PYTHONPATH", "")
     os.environ["PYTHONPATH"] = str(LOCAL_PYLIBS) + (os.pathsep + existing if existing else "")

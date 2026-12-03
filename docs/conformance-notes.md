@@ -4,7 +4,7 @@
 
 ## 工具
 
-- 版本：`aigent 0.7.1`（2026-02-24 发布），本地路径 `D:\h5\tools\aigent\aigent.exe`。
+- 版本：`aigent 0.7.1`（2026-02-24 发布）；CI 从 GitHub Releases 安装同一版本。
 - 结论均来自实测（`aigent validate` / `aigent score`）与 `src/scorer.rs`、`src/linter.rs`、`src/validator.rs` 源码。
 
 ## 评分构成（满分 100）
@@ -58,7 +58,7 @@
 ## 复现命令
 
 ```powershell
-$a = "D:\h5\tools\aigent\aigent.exe"
+$a = "aigent"   # 在 PATH 中；CI 由工作流下载
 & $a validate --format text skills\dooring-dev      # 期望：ok
 & $a check    --format text skills\dooring-dev      # 期望：validate + semantic checks 全过
 & $a score    --format text skills\dooring-dev      # 期望：Score: 100/100

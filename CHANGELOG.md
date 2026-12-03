@@ -18,6 +18,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   entry, and understands `...baseConfig` spreads.
 - `scaffold_component.py` now also writes `template.ts`.
 
+### Verified
+
+- The scaffolded package type-checks inside a real checkout with `node_modules` installed:
+  focused `tsc` exits 0, and a whole-project `tsc --noEmit` reports the same 65
+  pre-existing errors with and without the new folder.
+- The delivered tree carries no machine-specific paths; `tests/conftest.py` reads an
+  optional wheel directory from `DOORING_PYLIBS` instead of a hard-coded one.
+
 ## [0.1.0] - 2026-12-03
 
 First public cut: the `dooring-dev` Agent Skill, the frozen DSL contract, and

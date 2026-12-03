@@ -6,7 +6,7 @@ __pycache__/
 .coverage.*
 htmlcov/
 
-# Local wheel dir used on the maintainer machine
+# Local wheel directory
 .pylibs/
 
 # Node

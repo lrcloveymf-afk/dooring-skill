@@ -3,7 +3,7 @@
 This package was written from a careful reading of the upstream sources. To check that the
 contract matches reality, the validators were pointed at an actual checkout of
 `MrXujiang/h5-Dooring` (master, GPL-3.0) kept **outside** this repository at
-`D:/h5/real/h5-Dooring`. Nothing from that checkout is copied here; it is only read.
+<checkout>. Nothing from that checkout is copied here; it is only read.
 
 ## How the upstream copy was obtained
 
@@ -58,11 +58,11 @@ sources only.
 ## Verification run
 
 ```bash
-# every real component package
-python D:/h5/tools/check_real_components.py          # 27 components, 27 accepted, 1 warning
+# every real component package (helper script lives outside this repo)
+python check_real_components.py            # 27 components, 27 accepted, 1 warning
 
 # a page assembled from the real schemas (27 nodes) then validated twice
-python D:/h5/tools/real_page_e2e.py                  # rules ok, schema ok
+python real_page_e2e.py                    # rules ok, schema ok
 ```
 
 The page is assembled by reading each real `schema.ts` with the package's own TypeScript
@@ -80,19 +80,34 @@ The scaffold was also run against the real checkout rather than a scratch direct
 python skills/dooring-dev/scripts/scaffold_component.py \
   --name PriceTag --category base \
   --props "text:text,price:number@0-999,bgColor:color" \
-  --out D:/h5/real/h5-Dooring/src/materials
+  --out <checkout>/src/materials
 python skills/dooring-dev/scripts/validate_dsl.py \
-  --component D:/h5/real/h5-Dooring/src/materials/base/PriceTag
+  --component <checkout>/src/materials/base/PriceTag
 ```
 
 It created `index.tsx`, `index.less`, `schema.ts` and `template.ts` under
 `base/PriceTag/`, and the component check passed with no errors or warnings. The
 registration object it prints is exactly the shape the category `template.ts` expects.
 
+## Compiling the scaffolded package
+
+The same checkout was installed with `npm` (10.9.2, `--ignore-scripts --legacy-peer-deps`:
+the 2020-era tree has an eslint peer conflict and a `umi generate tmp` postinstall) and
+checked with the TypeScript that `^4.0.2` resolves to (4.9.5).
+
+| Run | Command | Result |
+| --- | --- | --- |
+| Focused | `tsc -p tsconfig.pricetag.json` (extends the project config, includes only the package and `src/typings.d.ts`) | exit 0, no diagnostics |
+| Whole project | `tsc --noEmit -p tsconfig.json` with the package | 65 pre-existing errors |
+| Whole project | same, with `PriceTag/` renamed away | 65 — no diagnostic mentions `PriceTag` |
+
+The 65 are React 16 / antd 4 type drift in the original code (CardPicker icon props,
+`DndProvider` children, `Pos` value unions, `Table` refs, `Upload` return type, one
+implicit `any`). They predate this work; the point is that a scaffolded package adds
+nothing to them.
+
 ## Still not verified here
 
 - Loading a page into the editor UI (react-grid-layout + antd) and saving it through the
-  backend. Everything above is file- and protocol-level.
-- `tsc --noEmit` over a scaffolded component inside the upstream project (the checkout has
-  no `node_modules`).
+  backend. Everything above is file-, protocol- and type-level.
 - Components from the enterprise `DooringAI` edition, which the brief excludes.
