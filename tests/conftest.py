@@ -1,8 +1,8 @@
 """Shared fixtures for the dooring-dev script tests.
 
 The three scripts only use the standard library, except ``validate_dsl.py --schema`` which
-needs ``jsonschema``. On the maintainer workstation those wheels live in ``D:\\h5\\.pylibs``
-(outside the repo); CI installs them from PyPI, so the helper below is best-effort.
+needs ``jsonschema``. CI installs it from PyPI; on a machine where it lives in a local
+wheel directory, point ``PYTHONPATH`` there before running the suite.
 """
 
 from __future__ import annotations
