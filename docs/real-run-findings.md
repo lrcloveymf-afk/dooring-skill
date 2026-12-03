@@ -72,6 +72,23 @@ reader, synthesizing `config` values per control type, and stacking the nodes ve
 edits, which is why `--upstream` downgrades "config key with no editData entry" to a
 warning instead of an error.
 
+## Scaffolding inside the real tree
+
+The scaffold was also run against the real checkout rather than a scratch directory:
+
+```bash
+python skills/dooring-dev/scripts/scaffold_component.py \
+  --name PriceTag --category base \
+  --props "text:text,price:number@0-999,bgColor:color" \
+  --out D:/h5/real/h5-Dooring/src/materials
+python skills/dooring-dev/scripts/validate_dsl.py \
+  --component D:/h5/real/h5-Dooring/src/materials/base/PriceTag
+```
+
+It created `index.tsx`, `index.less`, `schema.ts` and `template.ts` under
+`base/PriceTag/`, and the component check passed with no errors or warnings. The
+registration object it prints is exactly the shape the category `template.ts` expects.
+
 ## Still not verified here
 
 - Loading a page into the editor UI (react-grid-layout + antd) and saving it through the

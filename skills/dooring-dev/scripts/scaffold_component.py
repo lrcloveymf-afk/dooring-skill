@@ -309,6 +309,7 @@ def main(argv: list[str] | None = None) -> int:
         f"Replace the TODO marker in {args.name}/index.tsx with the real placeholder markup",
         f"Give {args.name}/index.less scoped class names (CSS modules are fine)",
         "Fill in real option lists for any select/radio/cardpicker prop",
+        f"Rename displayName in {args.name}/template.ts to a 2-6 character Chinese label",
         f"Add an import + entry for {args.name}/template.ts in src/materials/{args.category}/template.ts",
     ]
     registration = f'{{ type: "{args.name}", h: {args.h}, displayName: "{display_name}" }}'
