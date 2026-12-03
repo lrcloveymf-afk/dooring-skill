@@ -29,6 +29,10 @@ def codes_of(result) -> set[str]:
     return {entry["code"] for entry in payload_of(result)["errors"]}
 
 
+def warnings_of(result) -> set[str]:
+    return {entry["code"] for entry in payload_of(result)["warnings"]}
+
+
 # --- page mode: happy path --------------------------------------------------
 
 
@@ -191,9 +195,43 @@ def scaffold(work_dir: Path, *extra: str):
 def test_component_without_registration_fails(script_runner, work_dir: Path) -> None:
     directory, scaffolded = scaffold(work_dir)
     assert scaffolded.returncode == 0, scaffolded.stdout
+    (directory / "template.ts").unlink()
     result = script_runner("validate_dsl.py", "--component", str(directory))
     assert result.returncode == 1
     assert "missing-file" in codes_of(result)
+
+
+def test_upstream_mode_accepts_internal_config_key(script_runner, work_dir: Path) -> None:
+    directory, scaffolded = scaffold(work_dir)
+    assert scaffolded.returncode == 0, scaffolded.stdout
+    schema = (directory / "schema.ts").read_text(encoding="utf-8")
+    schema = schema.replace(
+        "  config: {", '  config: {\n    internalOnly: "panel does not edit this",'
+    )
+    (directory / "schema.ts").write_text(schema, encoding="utf-8")
+
+    strict = script_runner("validate_dsl.py", "--component", str(directory))
+    assert strict.returncode == 1
+    assert "editdata-config-mismatch" in codes_of(strict)
+
+    lenient = script_runner("validate_dsl.py", "--component", str(directory), "--upstream")
+    assert lenient.returncode == 0, lenient.stdout
+    assert "editdata-config-mismatch" in warnings_of(lenient)
+
+
+def test_select_without_range_is_rejected(script_runner, work_dir: Path) -> None:
+    directory, scaffolded = scaffold(work_dir)
+    assert scaffolded.returncode == 0, scaffolded.stdout
+    (directory / "schema.ts").write_text(
+        'export const schema = {\n'
+        "  editData: [{ key: \"mode\", name: \"模式\", type: \"Select\" }],\n"
+        '  config: { mode: "a" },\n'
+        "};\n",
+        encoding="utf-8",
+    )
+    result = script_runner("validate_dsl.py", "--component", str(directory))
+    assert result.returncode == 1
+    assert "value-shape-mismatch" in codes_of(result)
 
 
 def test_component_with_registration_passes(script_runner, work_dir: Path) -> None:

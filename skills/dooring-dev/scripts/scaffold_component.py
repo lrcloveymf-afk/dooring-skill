@@ -226,6 +226,18 @@ def render_styles(name: str, specs: list[dict[str, Any]]) -> str:
     )
 
 
+def render_template(name: str, h: int, display_name: str) -> str:
+    """Per-component registration object, mirroring <Name>/template.ts upstream."""
+    return (
+        "const template = {\n"
+        f'  type: "{name}",\n'
+        f"  h: {h},\n"
+        f'  displayName: "{display_name}"\n'
+        "};\n"
+        "export default template;\n"
+    )
+
+
 # --- main -------------------------------------------------------------------
 
 
@@ -280,10 +292,12 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     target.mkdir(parents=True, exist_ok=True)
+    display_name = label_for(specs[0]["key"], specs[0]["control"]) if specs else args.name
     files = {
         "index.tsx": render_component(args.name, specs),
         "index.less": render_styles(args.name, specs),
         "schema.ts": render_schema(args.name, specs),
+        "template.ts": render_template(args.name, args.h, display_name),
     }
     written: list[str] = []
     for filename, content in files.items():
@@ -295,9 +309,9 @@ def main(argv: list[str] | None = None) -> int:
         f"Replace the TODO marker in {args.name}/index.tsx with the real placeholder markup",
         f"Give {args.name}/index.less scoped class names (CSS modules are fine)",
         "Fill in real option lists for any select/radio/cardpicker prop",
-        f"Register the component in src/materials/{args.category}/template.ts",
+        f"Add an import + entry for {args.name}/template.ts in src/materials/{args.category}/template.ts",
     ]
-    registration = f'{{ type: "{args.name}", h: {args.h}, displayName: "{label_for(specs[0]["key"], specs[0]["control"])}" }}'
+    registration = f'{{ type: "{args.name}", h: {args.h}, displayName: "{display_name}" }}'
     payload = {
         "ok": True,
         "name": args.name,

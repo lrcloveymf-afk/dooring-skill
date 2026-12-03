@@ -36,17 +36,24 @@ export type EditableType =
   | "FormItems"
   | "RichText";
 
-/** Choice entry for Select / Radio / CardPicker, and for FormItem options. */
+/** One choice of a Select / Radio control (upstream `ISelectConfigType.range`). */
+export interface RangeOption {
+  key: string | number;
+  text: string;
+}
+
+/** One option of a nested form control (upstream `baseFormOptionsType`). */
 export interface Option {
   label: string;
-  value: string | number;
+  value: string;
 }
 
 /** One uploaded file descriptor. The value of an `Upload` field is `UploadItem[]`. */
 export interface UploadItem {
   uid: string;
   name: string;
-  status: "done";
+  /** antd UploadFile status; completed uploads carry "done". */
+  status: "uploading" | "done" | "error" | "removed";
   url: string;
 }
 
@@ -90,7 +97,6 @@ export interface FormItem {
   type: FormControlType;
   label: string;
   placeholder?: string;
-  required?: boolean;
   options?: Option[];
 }
 
@@ -104,9 +110,9 @@ export interface ValueByEditType {
   RichText: string;
   Number: number;
   Color: string;
-  Select: string;
-  Radio: string;
-  CardPicker: string;
+  Select: string | number;
+  Radio: string | number;
+  CardPicker: string | number;
   Switch: boolean;
   MutiText: string[];
   Upload: UploadItem[];
@@ -123,22 +129,18 @@ export interface EditableField {
   /** Label shown in the panel. */
   name: string;
   type: EditableType;
-  /** Bounds for `type: "Number"`. */
-  range?: [number, number];
+  /** `Number`: [min, max] bounds. `Select` / `Radio`: the choice list (required). */
+  range?: [number, number] | RangeOption[];
   /** For `type: "Upload"`: enable crop UI. */
   isCrop?: boolean;
-  /** For `type: "Upload"`: crop aspect ratio. */
+  /** For `type: "Upload"` / `DataList`: crop aspect ratio. */
   cropRate?: number;
-  isCropUp?: boolean;
   /** For `type: "Number"`: increment. */
   step?: number;
-  placeholder?: string;
-  /** Choices for `Radio` / `Select`. */
-  options?: Option[];
-  unit?: string;
-  desc?: string;
-  disable?: boolean;
-  required?: boolean;
+  /** For `type: "Pos"`: the link target edited by the position control. */
+  placeObj?: { text: string; link: string };
+  /** For `type: "CardPicker"`: the icon values offered by the picker. */
+  icons?: Array<string | number>;
   /** Extension escape hatch: any `x-*` key is allowed. */
   [extension: `x-${string}`]: unknown;
 }

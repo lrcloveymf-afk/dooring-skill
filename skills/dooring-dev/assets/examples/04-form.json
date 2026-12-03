@@ -37,8 +37,14 @@
               "type": "MySelect",
               "label": "所在城市",
               "options": [
-                { "label": "北京", "value": "beijing" },
-                { "label": "上海", "value": "shanghai" }
+                {
+                  "label": "北京",
+                  "value": "beijing"
+                },
+                {
+                  "label": "上海",
+                  "value": "shanghai"
+                }
               ]
             },
             {
@@ -46,27 +52,98 @@
               "type": "MyRadio",
               "label": "参会方式",
               "options": [
-                { "label": "线上", "value": "online" },
-                { "label": "线下", "value": "offline" }
+                {
+                  "label": "线上",
+                  "value": "online"
+                },
+                {
+                  "label": "线下",
+                  "value": "offline"
+                }
               ]
             }
           ]
         },
         "h": 172,
         "editableEl": [
-          { "key": "title", "name": "表单标题", "type": "Text" },
-          { "key": "fontSize", "name": "标题字号", "type": "Number", "range": [12, 30] },
-          { "key": "titColor", "name": "标题颜色", "type": "Color" },
-          { "key": "titWeight", "name": "标题字重", "type": "Select" },
-          { "key": "bgColor", "name": "背景颜色", "type": "Color" },
-          { "key": "btnColor", "name": "按钮颜色", "type": "Color" },
-          { "key": "btnTextColor", "name": "按钮文字颜色", "type": "Color" },
-          { "key": "api", "name": "提交接口", "type": "Text" },
-          { "key": "formControls", "name": "表单控件", "type": "FormItems" }
+          {
+            "key": "title",
+            "name": "表单标题",
+            "type": "Text"
+          },
+          {
+            "key": "fontSize",
+            "name": "标题字号",
+            "type": "Number",
+            "range": [
+              12,
+              30
+            ]
+          },
+          {
+            "key": "titColor",
+            "name": "标题颜色",
+            "type": "Color"
+          },
+          {
+            "key": "titWeight",
+            "name": "标题字重",
+            "type": "Select",
+            "range": [
+              {
+                "key": "300",
+                "text": "细"
+              },
+              {
+                "key": "400",
+                "text": "常规"
+              },
+              {
+                "key": "500",
+                "text": "中等"
+              },
+              {
+                "key": "700",
+                "text": "粗"
+              }
+            ]
+          },
+          {
+            "key": "bgColor",
+            "name": "背景颜色",
+            "type": "Color"
+          },
+          {
+            "key": "btnColor",
+            "name": "按钮颜色",
+            "type": "Color"
+          },
+          {
+            "key": "btnTextColor",
+            "name": "按钮文字颜色",
+            "type": "Color"
+          },
+          {
+            "key": "api",
+            "name": "提交接口",
+            "type": "Text"
+          },
+          {
+            "key": "formControls",
+            "name": "表单控件",
+            "type": "FormItems"
+          }
         ],
         "category": "base"
       },
-      "point": { "i": "x-0", "x": 0, "y": 0, "w": 24, "h": 172, "isBounded": true },
+      "point": {
+        "i": "x-0",
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 172,
+        "isBounded": true
+      },
       "status": "inToCanvas"
     }
   ]

@@ -1,4 +1,4 @@
-﻿# dooring-skill
+# dooring-skill
 
 An Agent Skill for working on [h5-Dooring](https://github.com/MrXujiang/h5-Dooring)
 codebases: the page DSL, the component contract, and three scripts that refuse
@@ -170,7 +170,7 @@ Numbers from the last local run (Windows 11, Python 3.13):
 | `aigent score skills/dooring-dev` | **100/100** (structural 60, quality 40) |
 | `aigent test skills/dooring-dev` | **8/8** queries routed correctly |
 | `pytest tests` | **51 passed** |
-| coverage over `skills/dooring-dev/scripts` | **80%** (gate: 70%) |
+| coverage over `skills/dooring-dev/scripts` | **81%** (gate: 70%) |
 | schema examples | 5/5 pass, 12/12 negative cases rejected |
 
 The CI workflow runs the same three checks on Ubuntu. The skill score is
@@ -197,8 +197,10 @@ the build.
 
 ## Limitations
 
-- **Not exercised inside the live editor.** The contract comes from the source
-  and type declarations, not from an end-to-end run. If the editor accepts a
+- **Not exercised inside the live editor.** The contract was checked against a real
+  checkout of the upstream sources (`docs/real-run-findings.md`: all 27 component packages
+  accepted, a 27-node page assembled from the real schemas validates), but no page was
+  loaded in the running editor UI or saved through the backend. If the editor accepts a
   page these scripts reject, the scripts are wrong.
 - **The example pages are invented.** They are structurally valid and were
   validated, but none was rendered by h5-Dooring itself.

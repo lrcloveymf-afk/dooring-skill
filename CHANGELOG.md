@@ -1,4 +1,4 @@
-﻿# Changelog
+# Changelog
 
 All notable changes to this project are documented in this file.
 
@@ -6,6 +6,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+### Changed
+
+- Contract corrected against a real `MrXujiang/h5-Dooring` checkout (see
+  `docs/real-run-findings.md`): `editData` is an array whose descriptor lives in the
+  component's own `template.ts`; `Select`/`Radio` carry a required `range: [{key,text}]`;
+  `placeObj`/`cropRate`/`icons` are optional; `UploadItem.status` is the antd union;
+  `Pos` stores `null` for an unset half.
+- `validate_dsl.py` gained `--upstream`, reads only top-level keys of each `editData`
+  entry, and understands `...baseConfig` spreads.
+- `scaffold_component.py` now also writes `template.ts`.
 
 ## [0.1.0] - 2026-12-03
 

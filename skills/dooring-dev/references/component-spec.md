@@ -1,8 +1,9 @@
 # Component spec
 
-A component is a directory under `src/materials/<category>/<Type>/` plus one registration
-line in the category's `template.ts`. There is no registry file to edit and no build step
-unique to components.
+A component is a directory under `src/materials/<category>/<Type>/` holding its own
+`index.tsx`, `schema.ts` and `template.ts`. The category `template.ts` only aggregates the
+per-component `template.ts` files into an array — the registration object lives beside the
+component, not in a central registry. There is no build step unique to components.
 
 ## Files
 
@@ -11,7 +12,16 @@ unique to components.
 | `index.tsx` | yes | React component. Receives the flattened `config` fields as props plus `isTpl`. |
 | `schema.ts` | yes | `export const schema = { editData, config }`. `editData` drives the property panel, `config` holds defaults. |
 | `index.less` | no | private styles; class names must not be global |
-| `template.ts` (parent) | yes | the category's panel entry list — append one descriptor per component |
+| `template.ts` | yes | this component's panel descriptor, `export default { type, h, displayName }` |
+
+The category `template.ts` imports each component's descriptor and exports the array:
+
+```ts
+import CouponCard from "@/materials/base/CouponCard/template";
+import Text from "@/materials/base/Text/template";
+const template = [Text, CouponCard];
+export default template;
+```
 
 ### `schema.ts`
 
@@ -32,17 +42,28 @@ export const schema = {
   from the 15-value enum.
 - `key` must exist in `config`, and every `config` key must have an `editData` entry.
   The property panel and the persisted data are the same key set by definition.
-- `range` applies to `Number` only; it is a UI hint, the validator still accepts values
-  outside it but reports a warning.
+- `range` is two shapes: for `Number` it is `[min, max]`; for `Select` / `Radio` it is a
+  non-empty `{ key, text }[]` choice list and is **required** by the real editor. The
+  validator warns when a `Number` value falls outside its `range`.
+- `DataList` accepts an optional `cropRate`; `Pos` accepts an optional
+  `placeObj: { text, link }`; `CardPicker` accepts `icons: (string | number)[]`. The real
+  schemas do not ship all of these on every component, so the validator treats them as
+  optional and only checks their shape when present.
 
 ### `template.ts` entry
 
 ```ts
-{ type: "CouponCard", h: 60, displayName: "优惠券卡片" }
+const template = {
+  type: "CouponCard",
+  h: 60,
+  displayName: "优惠券卡片",
+};
+export default template;
 ```
 
 - `type` — PascalCase, unique across all four categories.
-- `h` — grid rows (one row is 2px), so `60` renders about 120px tall.
+- `h` — grid rows (one row is 2px), so `60` renders about 120px tall. The same value must
+  be written into `NodeItem.h` and `NodeItem.point.h` when the component is placed.
 - `displayName` — Chinese label in the left panel.
 
 ## `index.tsx` contract
@@ -95,15 +116,17 @@ export default CouponCard;
 - `type`: PascalCase ASCII, 3–20 chars, no digits-only, no existing name (see inventory).
 - Directory name equals `type`.
 - `displayName`: 2–6 Chinese characters, noun phrase.
-- `config` keys: lowerCamelCase ASCII; `editableEl[].name` is the Chinese label.
+- `config` keys: lowerCamelCase ASCII; `editData[].name` is the Chinese label.
 
 ## Verification
 
 ```bash
 python scripts/validate_dsl.py --component src/materials/base/CouponCard/
+python scripts/validate_dsl.py --component src/materials/base/CouponCard/ --upstream  # auditing upstream code
 tsc --noEmit   # only if the target project type-checks materials
 ```
 
-The component check verifies: three files present, `template.ts` registration present,
-`editData` keys equal `config` keys, every `editData[].type` known, `type` not colliding
-with the 25 upstream names, and `h` numeric.
+The component check verifies: the four files present, `template.ts` descriptor with
+numeric `h` and a `displayName`, `editData` keys equal `config` keys, every
+`editData[].type` known, Select/Radio `range` shape, and `type` not colliding with the 25
+upstream names (skipped under `--upstream`, where two config keys may also be internal-only).

@@ -479,7 +479,36 @@ def validate_item(item: dict[str, Any], path: str, report: Report) -> None:
                 )
             if "range" in entry:
                 rng = entry["range"]
-                if (
+                if edit_type in ("Select", "Radio"):
+                    if not isinstance(rng, list) or not rng:
+                        report.error(
+                            f"{entry_path}.range",
+                            "value-shape-mismatch",
+                            f"'{edit_type}' range must be a non-empty list of {{key, text}}",
+                        )
+                    else:
+                        for index, option in enumerate(rng):
+                            if not isinstance(option, dict):
+                                report.error(
+                                    f"{entry_path}.range[{index}]",
+                                    "value-shape-mismatch",
+                                    "range option must be an object with key and text",
+                                )
+                            elif not isinstance(option.get("key"), (str, int, float)) or isinstance(
+                                option.get("key"), bool
+                            ):
+                                report.error(
+                                    f"{entry_path}.range[{index}].key",
+                                    "missing-field",
+                                    "range option needs a key",
+                                )
+                            elif not isinstance(option.get("text"), str) or not option["text"]:
+                                report.error(
+                                    f"{entry_path}.range[{index}].text",
+                                    "missing-field",
+                                    "range option needs a text label",
+                                )
+                elif (
                     not isinstance(rng, list)
                     or len(rng) != 2
                     or any(not isinstance(v, (int, float)) or isinstance(v, bool) for v in rng)
@@ -590,21 +619,74 @@ def top_level_keys(object_source: str) -> list[str]:
     return keys
 
 
-def schema_keys(schema_source: str) -> tuple[list[str], list[str]]:
-    """Return ``(editData keys, config keys)`` from a ``schema.ts`` source."""
-    edit_block = extract_block(schema_source, "editData", "[", "]")
-    config_block = extract_block(schema_source, "config", "{", "}")
-    edit_keys = re.findall(r"key:\s*[\"']([^\"']+)[\"']", edit_block or "")
-    config_keys = top_level_keys(config_block or "")
-    return edit_keys, config_keys
+def array_item_objects(array_body: str) -> list[str]:
+    """Split the body of a JS array literal into its top-level object literals."""
+    items: list[str] = []
+    depth = 0
+    start = -1
+    quote: str | None = None
+    index = 0
+    while index < len(array_body):
+        char = array_body[index]
+        if quote:
+            if char == "\\":
+                index += 2
+                continue
+            if char == quote:
+                quote = None
+            index += 1
+            continue
+        if char in "\"'`":
+            quote = char
+        elif char == "{":
+            if depth == 0:
+                start = index
+            depth += 1
+        elif char == "}":
+            depth -= 1
+            if depth == 0 and start >= 0:
+                items.append(array_body[start : index + 1])
+                start = -1
+        index += 1
+    return items
+
+
+def object_field(object_source: str, field: str) -> str | None:
+    """First string value of ``field: "..."`` at any nesting inside an object."""
+    match = re.search(re.escape(field) + r"\s*:\s*[\"']([^\"']*)[\"']", object_source)
+    return match.group(1) if match else None
+
+
+def schema_keys(schema_source: str) -> tuple[list[str], list[str], bool]:
+    """Return ``(editData keys, config keys, has_base_spread)`` from a ``schema.ts``.
+
+    The upstream ``editData`` is an ARRAY of control descriptors; ``range`` entries
+    inside Select/Radio also carry a ``key`` field, so only the top-level ``key`` of
+    each array item counts. ``...baseConfig`` pulls shared base* controls in from
+    ``src/materials/common.ts``, which has no local default map.
+    """
+    edit_block = extract_block(schema_source, "editData", "[", "]") or ""
+    config_block = extract_block(schema_source, "config", "{", "}") or ""
+    edit_keys = [
+        key
+        for key in (object_field(item, "key") for item in array_item_objects(edit_block))
+        if key
+    ]
+    has_spread = "..." in edit_block
+    config_keys = top_level_keys(config_block)
+    return edit_keys, config_keys, has_spread
 
 
 def editdata_types(schema_source: str) -> list[str]:
     edit_block = extract_block(schema_source, "editData", "[", "]") or ""
-    return re.findall(r"type:\s*[\"']([^\"']+)[\"']", edit_block)
+    return [
+        value
+        for value in (object_field(item, "type") for item in array_item_objects(edit_block))
+        if value
+    ]
 
 
-def validate_component(directory: Path, report: Report) -> None:
+def validate_component(directory: Path, report: Report, allow_upstream: bool = False) -> None:
     if not directory.is_dir():
         report.error("$", "missing-file", f"'{directory}' is not a directory")
         return
@@ -619,7 +701,7 @@ def validate_component(directory: Path, report: Report) -> None:
         elif required.stat().st_size == 0:
             report.error(f"$.{required.name}", "empty-file", f"'{required.name}' is empty")
 
-    if name in UPSTREAM_TYPES:
+    if name in UPSTREAM_TYPES and not allow_upstream:
         report.error(
             "$.name",
             "type-collision",
@@ -636,19 +718,32 @@ def validate_component(directory: Path, report: Report) -> None:
 
     if schema_ts.is_file():
         source = read_text(schema_ts)
-        edit_keys, config_keys = schema_keys(source)
+        edit_keys, config_keys, has_spread = schema_keys(source)
         if not edit_keys:
             report.error("$.schema.editData", "editdata-empty", "could not find any editData key")
         if not config_keys:
             report.error("$.schema.config", "config-empty", "could not find any config key")
 
+        missing_default = set(edit_keys) - set(config_keys)
+        if has_spread:
+            # `...baseConfig` pulls the shared base* controls from common.ts.
+            missing_default = {key for key in missing_default if not key.startswith("base")}
+
         for key in sorted(set(config_keys) - set(edit_keys)):
-            report.error(
-                f"$.schema.config.{key}",
-                "editdata-config-mismatch",
-                f"config key '{key}' has no editData entry",
-            )
-        for key in sorted(set(edit_keys) - set(config_keys)):
+            if allow_upstream:
+                # Upstream keeps internal-only keys in config (e.g. Carousel.tplImg).
+                report.warning(
+                    f"$.schema.config.{key}",
+                    "editdata-config-mismatch",
+                    f"config key '{key}' has no editData entry (internal-only upstream key)",
+                )
+            else:
+                report.error(
+                    f"$.schema.config.{key}",
+                    "editdata-config-mismatch",
+                    f"config key '{key}' has no editData entry",
+                )
+        for key in sorted(missing_default):
             report.error(
                 f"$.schema.editData.{key}",
                 "editdata-config-mismatch",
@@ -662,8 +757,21 @@ def validate_component(directory: Path, report: Report) -> None:
                     "unknown-editable-type",
                     f"'{edit_type}' is not one of the 15 control types",
                 )
-        for key in sorted(set(edit_keys) - set(config_keys)):
-            break
+
+        edit_body = extract_block(source, "editData", "[", "]") or ""
+        for chunk in array_item_objects(edit_body):
+            entry_type = object_field(chunk, "type")
+            if entry_type not in ("Select", "Radio"):
+                continue
+            choice_body = extract_block(chunk, "range", "[", "]")
+            if not choice_body or not re.search(r"\bkey\s*:", choice_body) or not re.search(
+                r"\btext\s*:", choice_body
+            ):
+                report.error(
+                    "$.schema.editData[].range",
+                    "value-shape-mismatch",
+                    f"'{entry_type}' needs a range: [{{ key, text }}] choice list",
+                )
 
     if index_tsx.is_file():
         source = read_text(index_tsx)
@@ -676,12 +784,17 @@ def validate_component(directory: Path, report: Report) -> None:
         if re.search(r"\bTODO\b", source):
             report.warning("$.index.tsx", "placeholder-pending", "the scaffold TODO marker is still present")
 
-    template_ts = directory.parent / "template.ts"
+    # Registration lives in the component's own template.ts upstream (the category
+    # template.ts only aggregates imports). Accept the category file as a fallback
+    # for projects that keep a single flat registry.
+    template_ts = directory / "template.ts"
+    if not template_ts.is_file():
+        template_ts = directory.parent / "template.ts"
     if not template_ts.is_file():
         report.error(
             "$.template.ts",
             "missing-file",
-            f"'{template_ts}' does not exist; the component must be registered in the category template",
+            "no template.ts found in the component directory or its category directory",
         )
     else:
         template_source = PARENT_TEMPLATE_CACHE.setdefault(template_ts, read_text(template_ts))
@@ -698,6 +811,12 @@ def validate_component(directory: Path, report: Report) -> None:
             )
             if match and int(match.group(1)) <= 0:
                 report.error("$.template.ts.h", "invalid-h", "registered h must be greater than zero")
+            if not re.search(r"displayName\s*:", template_source):
+                report.warning(
+                    "$.template.ts",
+                    "missing-display-name",
+                    "template.ts should declare a displayName shown in the left panel",
+                )
 
 
 # --- schema mode ------------------------------------------------------------
@@ -735,6 +854,11 @@ def build_parser() -> argparse.ArgumentParser:
     target.add_argument("--input", type=Path, help="path to a page JSON file")
     target.add_argument("--component", type=Path, help="path to a component directory")
     parser.add_argument(
+        "--upstream",
+        action="store_true",
+        help="validate an existing upstream component, so a known upstream name is not a collision",
+    )
+    parser.add_argument(
         "--schema",
         action="store_true",
         help="also validate the page against references/dooring-dsl.schema.json",
@@ -768,7 +892,7 @@ def main(argv: list[str] | None = None) -> int:
             if code is not None:
                 return code
     else:
-        validate_component(args.component, report)
+        validate_component(args.component, report, allow_upstream=args.upstream)
 
     return emit(report)
 

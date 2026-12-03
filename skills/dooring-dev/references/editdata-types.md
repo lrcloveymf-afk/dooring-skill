@@ -15,15 +15,15 @@ node.
 | 3 | `RichText` | `string` | rich-text editor, HTML payload |
 | 4 | `Number` | `number` | numeric input, honours `range` / `step` |
 | 5 | `Color` | `string` | color picker; `rgba(r,g,b,a)` or `#hex` |
-| 6 | `Select` | `string` | dropdown, must match a declared option |
-| 7 | `Radio` | `string` | radio group, must match a declared option |
+| 6 | `Select` | `string \| number` | dropdown; the entry must carry `range: { key, text }[]` |
+| 7 | `Radio` | `string \| number` | radio group; the entry must carry `range: { key, text }[]` |
 | 8 | `Switch` | `boolean` | toggle |
 | 9 | `MutiText` | `string[]` | repeated text rows |
 | 10 | `Upload` | `Upload[]` | image upload, list of items |
-| 11 | `DataList` | `DataItem[]` | list editor (cards, carousel entries) |
-| 12 | `CardPicker` | `string` | card-style choice, must match a declared option |
+| 11 | `DataList` | `DataItem[]` | list editor (cards, carousel entries); optional `cropRate` |
+| 12 | `CardPicker` | `string \| number` | card-style choice; optional `icons` list |
 | 13 | `Table` | `TableRow[]` | two-column key/value rows |
-| 14 | `Pos` | `[number, number]` | x/y position pair |
+| 14 | `Pos` | `[number \| null, number \| null]` | x/y pair; optional `placeObj: { text, link }` |
 | 15 | `FormItems` | `FormItem[]` | nested form control list |
 
 ## Composite value shapes
@@ -34,8 +34,9 @@ node.
 [{ "uid": "up-1", "name": "cover.png", "status": "done", "url": "https://example.com/a.png" }]
 ```
 
-`status` is `"done"` for an uploaded asset; other statuses are transient UI states and must
-not be persisted. `uid` is unique per item.
+`status` follows antd `UploadFile`: `"uploading" | "done" | "error" | "removed"`. Persist
+only settled entries (`"done"` in practice); transient states must not be saved. `uid` is
+unique per item.
 
 ### `DataList` item
 
@@ -59,17 +60,19 @@ not be persisted. `uid` is unique per item.
 [0, 0]
 ```
 
-Two numbers; `null` is not accepted. Used by upload/floating widgets, not by `point`.
+Upstream declares `(number | undefined)[]`; this package stores `null` for an unset half so
+the page stays valid JSON. Used by upload/floating widgets, not by `point`.
 
 ### `FormItems` nested item
 
 ```json
-{ "id": "1", "type": "MySelect", "label": "城市", "placeholder": "请选择", "options": [{ "label": "北京", "value": "beijing" }], "required": true }
+{ "id": "1", "type": "MySelect", "label": "城市", "placeholder": "请选择", "options": [{ "label": "北京", "value": "beijing" }] }
 ```
 
 Nested `type` is a **form-control** enum, not the 15 above:
 `MyTextTip | TextArea | Text | Number | MyRadio | MySelect | MyCheckbox | Date`.
-`options` is required for `MyRadio`, `MySelect`, `MyCheckbox`; `required` is optional.
+`options` is required for `MyRadio`, `MySelect`, `MyCheckbox`; the upstream type declares
+no `required` flag on form controls.
 
 ## Deliberately absent
 

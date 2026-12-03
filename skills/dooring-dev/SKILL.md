@@ -49,10 +49,12 @@ another builder. Those are out of scope for v0.1 and there is no evidence to sup
    `type`. Grep the target project for the name first; reject a collision.
 2. **Scaffold.** Run `scaffold_component.py --name CouponCard --category base --props ... --out src/materials`.
    `--out` is the materials root; files land in `src/materials/<category>/CouponCard/`.
-   It writes `index.tsx`, `index.less`, `schema.ts` and prints the TODO list.
-3. **Fill the protocol.** In `schema.ts`, `editData` drives the property panel and `config`
-   carries defaults. Every `editData` entry needs `key` and `name`; add `type` from the
-   15-value enum and `range` for numeric controls.
+   It writes `index.tsx`, `index.less`, `schema.ts`, `template.ts` and prints the TODO list.
+3. **Fill the protocol.** In `schema.ts`, `editData` is an array that drives the property
+   panel and `config` carries defaults. Every `editData` entry needs `key`, `name` and
+   `type`; `Number` takes `range: [min, max]`, `Select`/`Radio` take a required
+   `range: [{ key, text }]` choice list. Bind the component by importing its `template.ts`
+   into the category `template.ts` array.
 4. **Implement the body.** `index.tsx` receives the flattened `config` props plus `isTpl`.
    `isTpl === true` must render a lightweight placeholder, not the full component.
 5. **Register it.** Append the component to `src/materials/<category>/template.ts` so the
@@ -77,7 +79,7 @@ another builder. Those are out of scope for v0.1 and there is no evidence to sup
 
 | Script | Purpose | Typical call |
 | --- | --- | --- |
-| `scripts/validate_dsl.py` | Check a page file or a component package against the DSL contract | `python scripts/validate_dsl.py --input page.json`, or `--component src/materials/base/CouponCard` |
+| `scripts/validate_dsl.py` | Check a page file or a component package against the DSL contract | `python scripts/validate_dsl.py --input page.json`, or `--component src/materials/base/CouponCard` (add `--upstream` when auditing real upstream code) |
 | `scripts/scaffold_component.py` | Emit the three-file component skeleton | `python scripts/scaffold_component.py --name Card --category base --props "title:text" --out src/materials` |
 | `scripts/fetch_dooring_api.py` | Read-only probe of a user-provided API base | `python scripts/fetch_dooring_api.py --base-url https://host --path /visible/h5/get?id=1` |
 

@@ -4,7 +4,10 @@
   "title": "h5-Dooring Page DSL",
   "description": "h5-Dooring page JSON contract. Root envelope is { pageConfig, tpl }. This schema is independently authored for the dooring-dev skill; it does not contain or redistribute any code from the upstream GPL-3.0 project. Custom keywords: `x-confidence` (high|medium|low) marks how strongly a field is verified against upstream source, and `x-note` carries human guidance.",
   "type": "object",
-  "required": ["pageConfig", "tpl"],
+  "required": [
+    "pageConfig",
+    "tpl"
+  ],
   "additionalProperties": false,
   "properties": {
     "pageConfig": {
@@ -29,7 +32,9 @@
       "type": "object",
       "title": "PageConfig",
       "description": "Page-level configuration. Two independent storage keys exist in the editor (pageConfig / pointData), but they are serialized into one document here.",
-      "required": ["title"],
+      "required": [
+        "title"
+      ],
       "additionalProperties": false,
       "properties": {
         "title": {
@@ -68,7 +73,12 @@
       "type": "object",
       "title": "PageNode",
       "description": "One component instance on the canvas.",
-      "required": ["id", "item", "point", "status"],
+      "required": [
+        "id",
+        "item",
+        "point",
+        "status"
+      ],
       "additionalProperties": false,
       "properties": {
         "id": {
@@ -95,7 +105,13 @@
       "type": "object",
       "title": "NodeItem",
       "description": "Component payload. NOTE the naming split: schema.ts calls the field editData, but a serialized page calls it editableEl.",
-      "required": ["type", "config", "h", "editableEl", "category"],
+      "required": [
+        "type",
+        "config",
+        "h",
+        "editableEl",
+        "category"
+      ],
       "additionalProperties": false,
       "properties": {
         "type": {
@@ -125,7 +141,12 @@
         },
         "category": {
           "description": "Component category directory. Custom components must register under one of these four.",
-          "enum": ["base", "media", "visual", "shop"]
+          "enum": [
+            "base",
+            "media",
+            "visual",
+            "shop"
+          ]
         },
         "x": {
           "type": "integer",
@@ -142,7 +163,14 @@
       "type": "object",
       "title": "GridPoint",
       "description": "react-grid-layout placement object. The renderer uses cols=24, rowHeight=2, margin=[0,0].",
-      "required": ["i", "x", "y", "w", "h", "isBounded"],
+      "required": [
+        "i",
+        "x",
+        "y",
+        "w",
+        "h",
+        "isBounded"
+      ],
       "additionalProperties": false,
       "properties": {
         "i": {
@@ -200,7 +228,11 @@
       "type": "object",
       "title": "EditableField",
       "description": "One property-panel control. `type` is drawn from a fixed 15-value enum verified against FormRender.tsx. The VALUE living in item.config[key] must match the shape documented in $defs.valueByEditType.",
-      "required": ["key", "name", "type"],
+      "required": [
+        "key",
+        "name",
+        "type"
+      ],
       "additionalProperties": false,
       "properties": {
         "key": {
@@ -218,18 +250,29 @@
           "$ref": "#/$defs/editableType"
         },
         "range": {
-          "type": "array",
-          "description": "Numeric slider bounds for type=Number.",
-          "prefixItems": [
+          "description": "Number: [min, max] slider bounds. Select/Radio: the choice list (required for those two).",
+          "oneOf": [
             {
-              "type": "number"
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
             },
             {
-              "type": "number"
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rangeOption"
+              },
+              "minItems": 1
             }
-          ],
-          "minItems": 2,
-          "maxItems": 2
+          ]
         },
         "isCrop": {
           "type": "boolean",
@@ -239,40 +282,63 @@
           "type": "number",
           "description": "For type=Upload: crop aspect ratio."
         },
-        "isCropUp": {
-          "type": "boolean"
-        },
         "step": {
           "type": "number",
           "description": "For type=Number: value increment."
         },
-        "placeholder": {
-          "type": "string"
-        },
-        "options": {
-          "type": "array",
-          "description": "Choices for type=Radio/Select.",
-          "items": {
-            "$ref": "#/$defs/option"
+        "placeObj": {
+          "type": "object",
+          "description": "For type=Pos: the link target the position control edits.",
+          "required": [
+            "text",
+            "link"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "text": {
+              "type": "string"
+            },
+            "link": {
+              "type": "string"
+            }
           }
         },
-        "unit": {
-          "type": "string"
-        },
-        "desc": {
-          "type": "string",
-          "description": "Helper text under the control."
-        },
-        "disable": {
-          "type": "boolean"
-        },
-        "required": {
-          "type": "boolean"
+        "icons": {
+          "type": "array",
+          "description": "For type=CardPicker: the icon values offered by the picker.",
+          "items": {
+            "type": [
+              "string",
+              "number"
+            ]
+          }
         }
       },
       "patternProperties": {
         "^x-": {}
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": [
+                  "Select",
+                  "Radio"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "range"
+            ]
+          }
+        }
+      ]
     },
     "editableType": {
       "title": "EditableType",
@@ -298,7 +364,10 @@
     "option": {
       "type": "object",
       "title": "Option",
-      "required": ["label", "value"],
+      "required": [
+        "label",
+        "value"
+      ],
       "additionalProperties": false,
       "properties": {
         "label": {
@@ -306,7 +375,10 @@
           "minLength": 1
         },
         "value": {
-          "type": ["string", "number"]
+          "type": [
+            "string",
+            "number"
+          ]
         }
       }
     },
@@ -314,7 +386,12 @@
       "type": "object",
       "title": "UploadItem",
       "description": "One uploaded file descriptor. type=Upload value is UploadItem[].",
-      "required": ["uid", "name", "status", "url"],
+      "required": [
+        "uid",
+        "name",
+        "status",
+        "url"
+      ],
       "additionalProperties": false,
       "properties": {
         "uid": {
@@ -326,7 +403,13 @@
           "minLength": 1
         },
         "status": {
-          "const": "done"
+          "enum": [
+            "uploading",
+            "done",
+            "error",
+            "removed"
+          ],
+          "description": "antd UploadFile status. Completed uploads carry 'done'."
         },
         "url": {
           "type": "string",
@@ -341,10 +424,16 @@
       "type": "array",
       "prefixItems": [
         {
-          "type": ["number", "null"]
+          "type": [
+            "number",
+            "null"
+          ]
         },
         {
-          "type": ["number", "null"]
+          "type": [
+            "number",
+            "null"
+          ]
         }
       ],
       "minItems": 2,
@@ -354,7 +443,10 @@
       "type": "object",
       "title": "TableRow",
       "description": "type=Table value is TableRow[].",
-      "required": ["name", "value"],
+      "required": [
+        "name",
+        "value"
+      ],
       "additionalProperties": false,
       "properties": {
         "name": {
@@ -369,7 +461,10 @@
       "type": "object",
       "title": "DataListItem",
       "description": "type=DataList value is DataListItem[].",
-      "required": ["id", "title"],
+      "required": [
+        "id",
+        "title"
+      ],
       "additionalProperties": false,
       "properties": {
         "id": {
@@ -401,7 +496,11 @@
       "type": "object",
       "title": "FormItem",
       "description": "type=FormItems value is FormItem[], describing a form field. Nested control names differ from panel types (MyRadio/MyCheckbox/MySelect/MyTextTip).",
-      "required": ["id", "type", "label"],
+      "required": [
+        "id",
+        "type",
+        "label"
+      ],
       "additionalProperties": false,
       "properties": {
         "id": {
@@ -460,13 +559,13 @@
           "const": "string"
         },
         "Select": {
-          "const": "string (one of the declared options)"
+          "const": "string | number (one of the range[].key values)"
         },
         "Radio": {
-          "const": "string (one of the declared options)"
+          "const": "string | number (one of the range[].key values)"
         },
         "CardPicker": {
-          "const": "string (one of the declared options)"
+          "const": "string | number (one of the values declared in icons)"
         },
         "Switch": {
           "const": "boolean"
@@ -478,7 +577,7 @@
           "const": "UploadItem[]"
         },
         "Pos": {
-          "const": "Pos"
+          "const": "[number | null, number | null]"
         },
         "Table": {
           "const": "TableRow[]"
@@ -488,6 +587,28 @@
         },
         "FormItems": {
           "const": "FormItem[]"
+        }
+      }
+    },
+    "rangeOption": {
+      "type": "object",
+      "title": "RangeOption",
+      "description": "One choice of a Select or Radio control (upstream ISelectConfigType.range).",
+      "required": [
+        "key",
+        "text"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "type": [
+            "string",
+            "number"
+          ]
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
         }
       }
     }

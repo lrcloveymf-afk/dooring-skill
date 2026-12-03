@@ -46,15 +46,57 @@
         },
         "h": 82,
         "editableEl": [
-          { "key": "direction", "name": "轮播方向", "type": "Radio" },
-          { "key": "swipeable", "name": "手势切换", "type": "Switch" },
-          { "key": "round", "name": "圆角", "type": "Number", "range": [0, 40] },
-          { "key": "autoPlay", "name": "自动播放", "type": "Switch" },
-          { "key": "imgList", "name": "轮播图片", "type": "DataList" }
+          {
+            "key": "direction",
+            "name": "轮播方向",
+            "type": "Radio",
+            "range": [
+              {
+                "key": "down",
+                "text": "向下"
+              },
+              {
+                "key": "left",
+                "text": "向左"
+              }
+            ]
+          },
+          {
+            "key": "swipeable",
+            "name": "手势切换",
+            "type": "Switch"
+          },
+          {
+            "key": "round",
+            "name": "圆角",
+            "type": "Number",
+            "range": [
+              0,
+              40
+            ]
+          },
+          {
+            "key": "autoPlay",
+            "name": "自动播放",
+            "type": "Switch"
+          },
+          {
+            "key": "imgList",
+            "name": "轮播图片",
+            "type": "DataList",
+            "cropRate": 1
+          }
         ],
         "category": "base"
       },
-      "point": { "i": "x-0", "x": 0, "y": 0, "w": 24, "h": 82, "isBounded": true },
+      "point": {
+        "i": "x-0",
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 82,
+        "isBounded": true
+      },
       "status": "inToCanvas"
     }
   ]

@@ -20,7 +20,7 @@ def run(*extra: str):
     return run_script("scaffold_component.py", *ARGS, *extra)
 
 
-def test_creates_three_files(work_dir: Path) -> None:
+def test_creates_four_files(work_dir: Path) -> None:
     result = run("--out", str(work_dir))
     assert result.returncode == 0, result.stdout + result.stderr
     payload = json.loads(result.stdout)
@@ -29,7 +29,10 @@ def test_creates_three_files(work_dir: Path) -> None:
     assert (target / "index.tsx").is_file()
     assert (target / "index.less").is_file()
     assert (target / "schema.ts").is_file()
-    assert len(payload["files"]) == 3
+    template = (target / "template.ts").read_text(encoding="utf-8")
+    assert 'type: "CouponCard"' in template
+    assert "export default template;" in template
+    assert len(payload["files"]) == 4
 
 
 def test_index_has_istpl_branch(work_dir: Path) -> None:
