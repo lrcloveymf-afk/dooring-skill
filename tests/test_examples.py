@@ -43,13 +43,15 @@ def test_02_scaffolded_component_validates(work_dir: Path) -> None:
     out = _json(proc)
     assert proc.returncode == 0, out
     component = materials / "base" / "CouponCard"
-    assert (component / "index.tsx").is_file()
-    assert (component / "schema.ts").is_file()
+    for name in ("index.tsx", "index.less", "schema.ts", "template.ts"):
+        assert (component / name).is_file(), name
 
-    # The one hand-written file: the category registry.
+    # The registration object ships with the scaffold; only the category import is
+    # hand-written.
     (materials / "base" / "template.ts").write_text(
-        "const template = [{ type: 'CouponCard', h: 40, displayName: '标题' }];\n"
-        "export default template;\n",
+        'import CouponCard from "./CouponCard/template";\n'
+        "const baseTemplate = [CouponCard];\n"
+        'export default baseTemplate.map((v) => ({ ...v, category: "base" }));\n',
         encoding="utf-8",
     )
 

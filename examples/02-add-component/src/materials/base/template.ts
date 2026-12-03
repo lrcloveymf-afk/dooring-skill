@@ -1,11 +1,9 @@
-import CouponCard from './CouponCard';
+import CouponCard from "./CouponCard/template";
 
-/**
- * Registration entry printed by scaffold_component.py:
- *   { type: "CouponCard", h: 40, displayName: "标题" }
- */
-const template = [
-  { type: 'CouponCard', h: 40, displayName: '标题' },
-];
+const baseTemplate = [CouponCard];
 
-export default template;
+const BasicTemplate = baseTemplate.map((v) => {
+  return { ...v, category: "base" };
+});
+
+export default BasicTemplate;

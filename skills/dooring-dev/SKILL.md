@@ -8,7 +8,7 @@ compatibility: Requires Python 3.9 or newer. Targets h5-Dooring OSS (React 16.12
 # dooring-dev
 
 This skill produces two artifacts: a page JSON document that the h5-Dooring editor can
-import, and a three-file component package that the editor can register. Both are
+import, and a four-file component package that the editor can register. Both are
 structural descriptions of the upstream DSL — they do not depend on a build or a server.
 
 ## When to use this skill
@@ -80,7 +80,7 @@ another builder. Those are out of scope for v0.1 and there is no evidence to sup
 | Script | Purpose | Typical call |
 | --- | --- | --- |
 | `scripts/validate_dsl.py` | Check a page file or a component package against the DSL contract | `python scripts/validate_dsl.py --input page.json`, or `--component src/materials/base/CouponCard` (add `--upstream` when auditing real upstream code) |
-| `scripts/scaffold_component.py` | Emit the three-file component skeleton | `python scripts/scaffold_component.py --name Card --category base --props "title:text" --out src/materials` |
+| `scripts/scaffold_component.py` | Emit the four-file component package (`index.tsx`, `index.less`, `schema.ts`, `template.ts`) | `python scripts/scaffold_component.py --name Card --category base --props "title:text" --out src/materials` |
 | `scripts/fetch_dooring_api.py` | Read-only probe of a user-provided API base | `python scripts/fetch_dooring_api.py --base-url https://host --path /visible/h5/get?id=1` |
 
 `validate_dsl.py` prints a single JSON object on stdout and exits 0 (ok), 1 (errors), or
@@ -136,7 +136,7 @@ same field list and must stay in sync.
 ## Provenance
 
 - Author: dooring-skill maintainers.
-- Version: 0.1.0.
+- Version: 0.1.1.
 - Upstream: https://github.com/MrXujiang/h5-Dooring (GPL-3.0; this package is MIT and
   contains no upstream code).
 - The `metadata` block in the brief is folded into this section on purpose: the

@@ -7,7 +7,7 @@ and code."
 
 ## What the agent is expected to do
 
-1. Check `references/component-spec.md` for the three-file convention and the
+1. Check `references/component-spec.md` for the four-file convention and the
    `isTpl` placeholder rule.
 2. Scaffold instead of hand-writing the skeleton:
 
@@ -22,11 +22,14 @@ and code."
    `<out>/<category>/<Name>/`.
 3. Keep `editData` and `config` key-identical in `schema.ts` (the scaffold
    already does; hand edits break it).
-4. Register the component in `src/materials/base/template.ts` with the snippet
-   the script prints:
+4. Set the real Chinese `displayName` in `CouponCard/template.ts`, then add the
+   component to `src/materials/base/template.ts` — the category file only
+   imports the component's template and tags the category:
 
    ```ts
-   { type: 'CouponCard', h: 40, displayName: '标题' }
+   import CouponCard from "./CouponCard/template";
+
+   const baseTemplate = [CouponCard];
    ```
 
 5. Validate the directory:
@@ -41,11 +44,12 @@ This directory contains the exact result of those commands:
 ```
 src/materials/
   base/
-    template.ts              # registration entry
+    template.ts              # imports CouponCard/template, tags category: "base"
     CouponCard/
       index.tsx              # component with isTpl branch + TODO placeholder
       index.less
       schema.ts              # editData and config, same keys, same order
+      template.ts            # registration: { type, h, displayName }
 ```
 
 ## Reproduce
@@ -62,8 +66,8 @@ python ../../skills/dooring-dev/scripts/validate_dsl.py --component src/material
 Expected: the scaffold prints `"ok": true` plus the TODO list; the validator
 prints `{"ok": true, "errors": [], "warnings": []}` and exits `0`.
 
-`template.ts` is the only hand-written file; recreate it from the printed
-`registration` line if you wipe `src/`.
+Only `base/template.ts` (the category import) is hand-written; the scaffold
+writes the per-component `template.ts` for you.
 
 ## Deliberate refusals
 

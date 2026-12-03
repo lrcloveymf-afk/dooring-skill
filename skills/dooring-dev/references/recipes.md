@@ -52,28 +52,33 @@ python scripts/scaffold_component.py --name CouponCard --category base \
   --props "title:text,radius:number,bgColor:color" --out ./src/materials
 ```
 
-`--out ./src/materials` writes `base/CouponCard/{index.tsx,index.less,schema.ts}`.
+`--out ./src/materials` writes `base/CouponCard/{index.tsx,index.less,schema.ts,template.ts}`.
 
 Then, in the target project:
 
 1. `schema.ts` — confirm `editData` keys are `title`, `radius`, `bgColor` and that `config`
    holds defaults for all three.
 2. `index.tsx` — handle `isTpl` with a one-line placeholder.
-3. `src/materials/base/template.ts` — append:
+3. `base/CouponCard/template.ts` — set the real Chinese `displayName` (2–6 characters).
+   The registration object itself is already in the file the scaffold wrote:
+4. `base/template.ts` — import the component module and add it to the array the
+   category exports:
 
 ```ts
-{ type: "CouponCard", h: 60, displayName: "优惠券卡片" }
+import CouponCard from "./CouponCard/template";
+// ...inside the array:
+CouponCard,
 ```
 
-4. Validate:
+5. Validate:
 
 ```bash
 python scripts/validate_dsl.py --component ./src/materials/base/CouponCard/
 ```
 
-The script checks the three files, the key parity, the control types, the `h` value, and
-whether the `template.ts` registration line is present. A missing registration is an error:
-the component compiles but never shows up in the panel.
+The script checks the four files, the key parity, the control types, the `h` value, and
+whether the `template.ts` registration object is present. A missing registration is an
+error: the component compiles but never shows up in the panel.
 
 ---
 

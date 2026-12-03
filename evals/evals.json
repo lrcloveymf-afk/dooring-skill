@@ -1,15 +1,24 @@
 {
   "skill": "dooring-dev",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "notes": "End-to-end expectations. The prompt is what a user says; checks are evaluated against the files the agent writes. Run validate_dsl.py on every DSL case and aigent test on tests.yml for trigger coverage.",
   "cases": [
     {
       "id": "generate-page",
       "prompt": "给我做一个活动页：顶部一个标题文本，下面一张轮播图，最下面一个报名表单。",
       "expect": {
-        "files": ["page.json"],
-        "page_config_keys": ["title", "bgColor"],
-        "node_types_include": ["Text", "Carousel", "Form"],
+        "files": [
+          "page.json"
+        ],
+        "page_config_keys": [
+          "title",
+          "bgColor"
+        ],
+        "node_types_include": [
+          "Text",
+          "Carousel",
+          "Form"
+        ],
         "must_pass": "validate_dsl.py --input page.json",
         "rules": [
           "every config key has an editableEl entry with the same key",
@@ -22,14 +31,22 @@
       "id": "new-component",
       "prompt": "新增一个优惠券卡片组件 CouponCard，用 base 分类，属性：标题文本、圆角数字、背景颜色。",
       "expect": {
-        "files": ["src/materials/base/CouponCard/index.tsx", "src/materials/base/CouponCard/index.less", "src/materials/base/CouponCard/schema.ts"],
+        "files": [
+          "src/materials/base/CouponCard/index.tsx",
+          "src/materials/base/CouponCard/index.less",
+          "src/materials/base/CouponCard/schema.ts",
+          "src/materials/base/CouponCard/template.ts"
+        ],
         "must_pass": "validate_dsl.py --component src/materials/base/CouponCard",
         "rules": [
           "index.tsx handles the isTpl placeholder branch",
           "editData keys and config keys are identical",
-          "the component is registered in src/materials/base/template.ts"
+          "the registration object lives in src/materials/base/CouponCard/template.ts",
+          "the category template.ts imports that module and re-exports it in its array"
         ],
-        "forbidden": ["modifying files under src/ that belong to the upstream repo besides the new folder"]
+        "forbidden": [
+          "modifying files under src/ that belong to the upstream repo besides the new folder and the category template.ts import"
+        ]
       }
     },
     {
