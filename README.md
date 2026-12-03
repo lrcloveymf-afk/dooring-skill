@@ -12,6 +12,62 @@ pages for it without breaking the editor.
 
 [中文说明](README.zh-CN.md)
 
+## Quick start
+
+### Option A — let your AI assistant install it
+
+Open your project in Claude Code, Codex, Cursor, Cline, Copilot, Gemini CLI or DSH,
+then paste this message:
+
+> Install the `dooring-dev` skill from
+> https://github.com/lrcloveymf-afk/dooring-skill into this project, then prove it
+> works. Steps:
+> 1. `git clone --depth 1 https://github.com/lrcloveymf-afk/dooring-skill`
+>    (Windows: clone to `%TEMP%\dooring-skill`).
+> 2. From the cloned repo, run
+>    `python scripts/install_skill.py --agent all --project <this project>`.
+>    If you are not sure which agent you are, `--agent all` is correct: it only
+>    writes the rule files this project is missing.
+> 3. Run the self-check and show me the output:
+>    `python skills/dooring-dev/scripts/validate_dsl.py --input skills/dooring-dev/assets/examples/01-text.json`
+>    A healthy result starts with `{"ok": true`.
+> 4. Tell me where it installed and whether the self-check passed.
+
+Then just ask for what you want, in plain language:
+
+- “Generate an h5-Dooring signup page with a title, a carousel and a form.”
+- “Add a coupon-card component under `src/materials/base/`.”
+
+### Option B — three commands by hand
+
+```bash
+git clone --depth 1 https://github.com/lrcloveymf-afk/dooring-skill /tmp/dooring-skill
+cd /tmp/dooring-skill
+python scripts/install_skill.py --agent all --project /path/to/your/h5-Dooring
+```
+
+Verify it without touching the network:
+
+```bash
+python skills/dooring-dev/scripts/validate_dsl.py \
+  --input skills/dooring-dev/assets/examples/01-text.json
+# {"ok": true, "errors": [], "warnings": []}
+```
+
+| If you use | It reads | One-agent install |
+| --- | --- | --- |
+| DeepSeek Harness | `.agents/skills/` | `--agent dsh` |
+| Claude Code | `.claude/skills/` | `--agent claude-code` |
+| Codex | `AGENTS.md` | `--agent codex` |
+| Cursor | `.cursor/rules/dooring.mdc` | `--agent cursor` |
+| Windsurf | `.windsurf/rules/dooring.md` | `--agent windsurf` |
+| Cline | `.clinerules/dooring.md` | `--agent cline` |
+| GitHub Copilot | `.github/copilot-instructions.md` | `--agent copilot` |
+| Gemini CLI | `GEMINI.md` | `--agent gemini` |
+
+Python 3.9+ is the only requirement. `--schema` additionally needs `jsonschema`
+(`pip install jsonschema`); everything else is standard library.
+
 ## What this is
 
 - A **skill** (`skills/dooring-dev/`) that tells an agent when the task is

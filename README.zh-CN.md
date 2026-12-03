@@ -7,6 +7,60 @@
 代码库的不变量。面向使用 Claude Code / Codex / Cursor 等支持 `SKILL.md` 的
 编码 Agent、需要在 h5-Dooring 里新增组件或生成页面的开发者。
 
+## 快速开始
+
+### 方式一：让 AI 助手自己装（推荐给小白）
+
+在 Claude Code、Codex、Cursor、Cline、Copilot、Gemini CLI 或 DSH 里打开你的项目，
+把下面这段**整段复制**发给它：
+
+> 请把 https://github.com/lrcloveymf-afk/dooring-skill 里的 `dooring-dev` 技能
+> 安装到当前项目，并证明它可用。步骤：
+> 1. `git clone --depth 1 https://github.com/lrcloveymf-afk/dooring-skill`
+>    （Windows 克隆到 `%TEMP%\dooring-skill`）。
+> 2. 进入克隆下来的仓库，执行
+>    `python scripts/install_skill.py --agent all --project <当前项目根目录>`。
+>    不确定自己属于哪个 Agent 就用 `--agent all`，它只会补写本项目缺失的规则文件。
+> 3. 跑自检并原样贴出结果：
+>    `python skills/dooring-dev/scripts/validate_dsl.py --input skills/dooring-dev/assets/examples/01-text.json`
+>    正常输出以 `{"ok": true` 开头。
+> 4. 告诉我装到了哪些路径、自检是否通过。
+
+装好后直接用大白话提需求：
+
+- “生成一个 h5-Dooring 报名页，包含标题、轮播和表单。”
+- “在 `src/materials/base/` 下加一个优惠券卡片组件。”
+
+### 方式二：手动三条命令
+
+```bash
+git clone --depth 1 https://github.com/lrcloveymf-afk/dooring-skill /tmp/dooring-skill
+cd /tmp/dooring-skill
+python scripts/install_skill.py --agent all --project /你的/h5-Dooring/目录
+```
+
+离线自检：
+
+```bash
+python skills/dooring-dev/scripts/validate_dsl.py \
+  --input skills/dooring-dev/assets/examples/01-text.json
+# {"ok": true, "errors": [], "warnings": []}
+```
+
+| 你用的 Agent | 它读的位置 | 单独安装 |
+| --- | --- | --- |
+| DeepSeek Harness | `.agents/skills/` | `--agent dsh` |
+| Claude Code | `.claude/skills/` | `--agent claude-code` |
+| Codex | `AGENTS.md` | `--agent codex` |
+| Cursor | `.cursor/rules/dooring.mdc` | `--agent cursor` |
+| Windsurf | `.windsurf/rules/dooring.md` | `--agent windsurf` |
+| Cline | `.clinerules/dooring.md` | `--agent cline` |
+| GitHub Copilot | `.github/copilot-instructions.md` | `--agent copilot` |
+| Gemini CLI | `GEMINI.md` | `--agent gemini` |
+
+只需要 Python 3.9+。加 `--schema` 才需要 `jsonschema`（`pip install jsonschema`），
+其余全是标准库。
+
 ## 这是什么
 
 - 一个 **skill**（`skills/dooring-dev/`）：告诉 Agent 什么时候该接手 h5-Dooring
